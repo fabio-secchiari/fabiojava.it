@@ -1,7 +1,7 @@
 # fabiojava.it
 
 Sito personale in 3D: una scrivania da esplorare scorrendo la pagina.
-Sopra la scrivania ci sono Nodotech Studio, la mia Twizy con il TwizOMeter (ToM+) e i miei piccoli tool.
+Sopra la scrivania ci sono NodoTech Studio, la mia Twizy con il TwizOMeter (ToM+) e i miei piccoli tool.
 
 Il sito è statico: HTML, JavaScript e immagini.
 Non c'è niente da compilare.
