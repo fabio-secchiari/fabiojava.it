@@ -154,7 +154,7 @@ a.btn:hover,button.btn:hover{border-color:var(--accent)}
 .lcd .tompop{z-index:5}
 .lcd .tomcur{z-index:6;opacity:0;transition:opacity .3s linear;pointer-events:none}
 .lcd .pg[data-k="thist"] .hz.k-al,.lcd .pg[data-k="alarm"] .hz.k-th,.lcd .pg[data-k="error"] .hz.k-th{display:none}
-.lcd .pg[data-k="1"] .hz.k-s2,.lcd .pg[data-k="2"] .hz.k-s1{display:none}
+.lcd .pg[data-k="1"] .k-s2,.lcd .pg[data-k="2"] .k-s1{display:none}
 
 @media (max-width:720px){
   .nav button{padding:7px 10px;font-size:12px}
@@ -4538,7 +4538,7 @@ const V3F={setup:['setup/on.png','setup/off.png'],pila:rng(0,16).map(n=>'pila/'+
   cifre:[...rng(0,9),'1bis'].map(n=>'cifre/'+n+'.png'),marcia:['D','N','R'].map(n=>'marcia/'+n+'.png'),striscia:['verde','gialla','rossa'].map(n=>'striscia/'+n+'.png'),
   motore:['dash/motore.png','dash/spina.png'],arco:[...rng(0,32).map(z2),'00b'].map(n=>'arco/'+n+'.png'),barre:[...rng(0,16).map(z2),'tronchetto','striscia'].map(n=>'barre/'+n+'.png'),
   icone:['BatteryV2R.png','MotorR.png','BatteryInfo2R.png','AlarmR.PNG','ErrorR.png','TripLogR.png','GyroscopeR.PNG','Street0.png','Tray_Error.png',...rng(1,5).flatMap(n=>['Street'+n+'.png','Street'+n+'R.png'])].map(f=>'icone/'+f),
-  batteria:['info/batteria.png'],registri:['allarme_sopra','allarme_lato','allarme_sotto','errori_sopra','errori_lato','errori_sotto','viaggi_sopra','viaggi_sx','viaggi_dx','viaggi_sotto','cestino','spunta'].map(n=>'registri/'+n+'.png'),
+  batteria:['info/batteria.png','info/condensata.png','info/frecce2.png','info/min.png','info/max.png'],registri:['allarme_sopra','allarme_lato','allarme_sotto','errori_sopra','errori_lato','errori_sotto','viaggi_sopra','viaggi_sx','viaggi_dx','viaggi_sotto','cestino','spunta'].map(n=>'registri/'+n+'.png'),
   avviso:['allarme_sotto','avviso_lato','avviso_simbolo'].map(n=>'registri/'+n+'.png'),logo:[...rng(0,31).map(z2),'33','twizy','scritta','bandiere'].map(n=>'logo/'+n+'.png')};
 const V3IMG={};// riferimenti tenuti vivi: i fotogrammi restano decodificati e il cambio non lampeggia
 function v3Load(){Object.keys(V3F).forEach(k=>{if(V3[k])V3F[k].forEach(f=>{if(!V3IMG[f]){const i=new Image();i.src=ICON('3d/'+f);V3IMG[f]=i;if(i.decode)i.decode().catch(()=>{});}});});}
@@ -4726,8 +4726,16 @@ function tomDashSVG(){
   else s+='<rect id="dlimg" x="171" y="248.5" width="258" height="11" rx="5.5" fill="#2bd646" opacity=".18"/><rect id="dlim" x="171" y="252" width="258" height="4" rx="2" fill="#2bd646"/>';
   s+=tomImg('db1i','tKm.png',161,268,48,35)+'<g id="db1v"></g>'+tomImg('db2i','KmRCalc.PNG',305,267,48,36)+'<g id="db2v"></g>';
   return s;}
+// quarta pagina della batteria, "condensata" (manuale "The condensed battery info page", foto binfo_page_condensed.png):
+// tutte le celle e le temperature insieme, a destra differenza fra le celle, tensione e temperatura; niente barra delle icone
+const CBX=53,CBY=4,CBR=[['vdiff','BatteryDiff.png'],['volt','BatteryV2.png'],['btemp','Battery3_deg.jpg']];
+function tomCondSVG(){let s=t3('','info/condensata.png',CBX,CBY,266,307)+t3('','info/frecce2.png',CBX+111,CBY+10,46,31)+'<g id="kcells"></g>';
+  CBR.forEach((c,i)=>{const x=328,T=CBY+81*i;s+=t3('kbr'+i,'barre/00.png',x,T,150,27)+t3('','barre/tronchetto.png',x,T+27,10,40)+t3('','barre/striscia.png',x+16,T+66,131,5)+tomImg('',c[1],x+12,T+30,48,35)+`<g id="krv${i}"></g>`;});
+  return s+tomImg('kmq','Tray_MqttOff.png',326,251,31,21)+tomImg('kwf','Tray_WiFi.png',358,251,26,21)+tomImg('','ExitIcon2.png',426,240,35,37);}
 function tomBinfoSVG(){
-  let s=tomGearSVG('b',27,50,50,[9,57,36]);
+  return tomGearSVG('b',27,50,50,[9,57,36])+'<g id="bi1">'+tomBi1SVG()+'</g><g id="bi2" display="none">'+tomCondSVG()+'</g>';}
+function tomBi1SVG(){
+  let s='';
   if(V3.batteria)return s+t3('','info/batteria.png',50,13,149,294)+tomImg('','Swap.png',101,21,46,31)+'<g id="bcells"></g>'+tomRightSVG('b');
   s+='<path d="M76 38L96 38L96 26Q96 18 104 18L152 18Q160 18 160 26L160 38L186 38Q200 38 200 52L200 288Q200 302 186 302L76 302Q62 302 62 288L62 52Q62 38 76 38Z" fill="none" stroke="#7f95b3" stroke-width="4.5"/>'+
     '<path d="M76 38L96 38L96 26Q96 18 104 18L152 18Q160 18 160 26L160 38L186 38Q200 38 200 52L200 288Q200 302 186 302L76 302Q62 302 62 288L62 52Q62 38 76 38Z" fill="none" stroke="#f1f5fb" stroke-width="2"/>'+
@@ -4908,7 +4916,8 @@ function tomBuild(){
     tZ('b1',154,262,142,52,'Cambia il valore')+tZ('b2',298,262,142,52,'Cambia il valore')+'</div>';
   h+=`<div class="pg" id="tpsh">${svgOpen('tsSh')}${tomGearSVG('s',27,50,50,[9,57,36])}${tomRowsSVG('s')}${tomRightSVG('s')}</svg>`+
     [0,1,2,3].map(i=>tZ('swap',48,6+77*i,154,76,'Porta in primo piano',{d:`data-i="${i+1}"`})).join('')+zCommon()+'</div>';
-  h+=`<div class="pg" id="tpbinfo">${svgOpen('tsBi')}${tomBinfoSVG()}</svg>`+tZ('cells',94,10,72,44,'Celle successive')+zCommon()+'</div>';
+  h+=`<div class="pg" id="tpbinfo" data-k="1">${svgOpen('tsBi')}${tomBinfoSVG()}</svg>`+'<div class="k-s1">'+tZ('cells',94,10,72,44,'Celle successive')+zCommon()+'</div>'+
+    '<div class="k-s2">'+tZ('gear',0,0,52,68,'Dashboard')+'<span id="kswz">'+tZ('cells',CBX+96,4,76,44,'Celle successive')+'</span>'+tZ('net',322,242,68,38,'MQTT e Wi-Fi')+tZ('bexit',416,232,54,54,'Esci')+'</div></div>';
   h+=`<div class="pg" id="tplist" data-k="alarm">${svgOpen('tsLi')}${tomListSVG()}</svg>`+tZ('gear',0,0,54,68,'Dashboard')+tZ('lhead',222,2,60,44,'Registrazioni precedenti')+
     [0,1,2,3,4,5,6].map(i=>tZ('lsel',226,LRY()[0]+LRY()[1]*i,212,35,'Seleziona',{c:'k-al',d:`data-i="${i}"`})+tZ('thit',80,LRY()[0]+LRY()[1]*i,52,35,'Cambia il dato',{c:'k-th'})).join('')+
     tZ('trash',438,102,42,60,'Elimina i selezionati',{c:'k-al'})+tZ('exit',436,240,44,62,'Esci')+'</div>';
@@ -4981,8 +4990,19 @@ function updShared(){
     let g='';for(let j=0;j<n;j++)g+=`<rect x="${(10.5+j*8.125).toFixed(2)}" y="6.5" width="7.1" height="13" rx="1.5" fill="url(#tomOF)"/>`;
     tH('ssg'+i,g);tH('srv'+i,tomSeg(fmt(k),186,8+77*i+36,26,{a:'r',mw:120}));}
   tomFg('s',it[0],frac(it[0]));tomRowIcons('s',pg);tomStatus('s',pg==='trip');tomNet('s');}
+const tomCond=()=>!S.bpMulti||S.cell===3;// "Battery page": CONDENSED = solo la condensata, MULTIPLE = tutte e quattro
+function updCond(){let g='';const v=CELLOFF.map((_,i)=>+tomCell(i).toFixed(2)),lo=v.indexOf(Math.min(...v)),hi=v.indexOf(Math.max(...v)),df=v[hi]-v[lo];
+  for(let i=0;i<7;i++){const y=CBY+61+35*i;
+    g+=tomSeg(v[2*i].toFixed(2),CBX+101,y,24,{a:'r'})+tomSeg(String(19+Math.round(Math.min(8,S.t*.004))+TOFF[i]),CBX+154,y,24,{a:'r',c:'o'})+tomSeg(v[2*i+1].toFixed(2),CBX+224,y,24,{a:'r'});}
+  const dot=(n,f)=>t3('','info/'+f+'.png',CBX+(n%2?236:13),CBY+72+35*(n>>1),13,13);
+  tH('kcells',g+(hi!==lo?dot(lo,'min')+dot(hi,'max'):''));
+  [[df.toFixed(2),df/.15,462],[val('volt').toFixed(1),(val('volt')-45)/15,462],[String(Math.round(val('btemp'))),val('btemp')/50,444]].forEach((q,i)=>{
+    tHref('kbr'+i,'3d/barre/'+z2(Math.round(clamp(q[1],0,1)*16))+'.png');tH('krv'+i,tomSeg(q[0],q[2],CBY+81*i+35,26,{a:'r',mw:82}));});
+  tE('kswz').style.display=S.bpMulti?'':'none';tomNet('k');}
 function updBinfo(){
-  tomGear('b');const tm=S.cell===2;let g='';
+  const cd=tomCond();tA('tpbinfo','data-k',cd?'2':'1');tA('bi1','display',cd?'none':'inline');tA('bi2','display',cd?'inline':'none');
+  tomGear('b');if(cd){updCond();return;}
+  const tm=S.cell===2;let g='';
   for(let i=0;i<7;i++){const B=V3.batteria,y=B?51+i*35:48+i*36.2,dx=B?(tm?-13:-7):0,n=S.cell===1?i+8:i+1;
     g+=tomTxt('',B?66:68,y+15,14,'#ff3b2a','start',String(tm?i+1:n));
     g+=tm?tomSeg(String(19+Math.round(Math.min(8,S.t*.004))+TOFF[i]),174+dx,y+8,24,{a:'r'})+tomTxt('',178+dx,y+31,15,'#eef3f9','start','°C'):
@@ -5023,7 +5043,7 @@ function updSet(){
   tHref('sgst',PICON[S.startPg]);
   tH('sgbr',tomSeg(String(S.bright),295,112,24,{a:'c'}));tH('sgkw',tomSeg(S.battKwh.toFixed(1),295,183,24,{a:'c'}));
   tHref('sgch','3d/setup/'+(S.onCharge?'on':'off')+'.png');
-  tT('sgbp',S.bpMulti?'MULTIPLE':'SINGLE');}
+  tT('sgbp',S.bpMulti?'MULTIPLE':'CONDENSED');}
 function updChg(){
   const m=I2[S.ci2],kw=S.chgKw,v=m[0]==='kw'?kw:m[0]==='amp'?Math.abs(val('amp')):0;
   tT('ci2a',m[1]);tT('ci2b',m[2]);tA('ci2a','y',m[2]?'70':'84');tH('ci2v',tomSeg(String(Math.round(v)),145,60,24,{a:'r',mw:40}));
@@ -5050,6 +5070,7 @@ function tomRefresh(){const p=S.page;
   if(p!=='dash')updDash();}
 function tomGo(p){const ov=q=>!!LISTS[q]||q==='set';
   if(p==='set'&&S.page!=='set')S.setNo=1;
+  if(p==='binfo'&&(S.page==='dash'||PAGES[S.page])){S.biBack=S.page==='dash'?'bat':S.page;if(S.cell===3)S.cell=0;}// "Esci" della condensata porta a una pagina con la barra delle icone
   if(ov(p)&&!ov(S.page))S.back=S.page;if(LISTS[p]&&S.page!==p)S.lpg=0;
   const a=tE(PG_DIV[S.page]),b=tE(PG_DIV[p]);if(a!==b){a.classList.remove('on');b.classList.add('on');}
   S.page=p;tomRefresh();}
@@ -5075,7 +5096,8 @@ function tomAct(a,z,long){const pg=S.page;
     case 'b2':S.b2=(S.b2+1)%B2.length;break;
     case 'c1':S.c1=(S.c1+1)%C1.length;break;
     case 'c2':S.c2=(S.c2+1)%C2.length;break;
-    case 'cells':S.cell=(S.cell+1)%3;break;
+    case 'cells':if(S.bpMulti)S.cell=(S.cell+1)%4;break;
+    case 'bexit':tomGo(S.biBack||'bat');return;
     case 'lhead':S.lpg=(S.lpg+1)%Math.max(1,Math.ceil(LISTS[pg].length/7));break;
     case 'lsel':{const r=LISTS[pg][S.lpg*7+(+z.dataset.i)];if(r)r.sel=!r.sel;break;}
     case 'trash':{const L=LISTS[pg];for(let i=L.length-1;i>=0;i--)if(L[i].sel)L.splice(i,1);break;}
