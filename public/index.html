@@ -4263,7 +4263,7 @@ function drawScreen(t,hover){
   if(!simTimer&&t-R.lt>=.1){if(R.lt)simStep(Math.min(.25,t-R.lt));R.lt=t;if(S.disp==='on'){if(S.page==='chg')updChg();else updDash();}}
   if(R.ready&&!R.busy&&R.ver!==tomVer&&t-R.at>=.25){
     R.busy=true;R.ver=tomVer;R.at=t;
-    const s=new XMLSerializer().serializeToString(tE(S.page==='chg'?'tsChg':'tsDash')).replace('>','>'+TOM_DEFS).replace(/href="icons\/([^"]+)"/g,(m,f)=>'href="'+(R.data[f]||'')+'"');
+    const s=new XMLSerializer().serializeToString(tE(S.page==='chg'?'tsChg':'tsDash')).replace('>','>'+TOM_DEFS).replace(/href="icons\/([^"?]+)[^"]*"/g,(m,f)=>'href="'+(R.data[f]||'')+'"');
     const im=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
     im.onload=()=>{URL.revokeObjectURL(url);R.img=im;R.busy=false;R.dirty=true;};
     im.onerror=()=>{URL.revokeObjectURL(url);R.busy=false;};
@@ -4529,7 +4529,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(webOpen)closeWeb();
 // Layout, testi e comandi dal manuale ToM+ v2.0 (cap. 3) e dalle foto del display; icone originali del repo tom-wizard (icons/).
 // Ogni pagina e' un unico SVG 480x320 costruito una volta sola; il tick aggiorna solo i pezzi che cambiano.
 // Le zone di tocco sono <i class="hz"> sopra l'SVG e reagiscono su pointerdown.
-const ICON=n=>'icons/'+n;
+const ICON=n=>'icons/'+n+(n.startsWith('3d/')?'?v=2':'');// v: da alzare quando cambiano i file in icons/3d (la cache dura 7 giorni)
 /* -- grafica 3D originale del ToM+ (icons/3d, dagli asset dell'autore): un interruttore per gruppo -- */
 const V3={tubo:1,cifre:1,marcia:1,striscia:1,motore:1,arco:1,barre:1,icone:1,batteria:1,registri:1,avviso:1,logo:1,pila:1};
 const z2=n=>String(n).padStart(2,'0'),rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
