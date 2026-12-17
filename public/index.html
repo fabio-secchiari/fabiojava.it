@@ -154,6 +154,7 @@ a.btn:hover,button.btn:hover{border-color:var(--accent)}
 .lcd .tompop{z-index:5}
 .lcd .tomcur{z-index:6;opacity:0;transition:opacity .3s linear;pointer-events:none}
 .lcd .pg[data-k="thist"] .hz.k-al,.lcd .pg[data-k="alarm"] .hz.k-th,.lcd .pg[data-k="error"] .hz.k-th{display:none}
+.lcd .pg[data-k="1"] .hz.k-s2,.lcd .pg[data-k="2"] .hz.k-s1{display:none}
 
 @media (max-width:720px){
   .nav button{padding:7px 10px;font-size:12px}
@@ -4531,9 +4532,9 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(webOpen)closeWeb();
 // Le zone di tocco sono <i class="hz"> sopra l'SVG e reagiscono su pointerdown.
 const ICON=n=>'icons/'+n+(n.startsWith('3d/')?'?v=2':'');// v: da alzare quando cambiano i file in icons/3d (la cache dura 7 giorni)
 /* -- grafica 3D originale del ToM+ (icons/3d, dagli asset dell'autore): un interruttore per gruppo -- */
-const V3={tubo:1,cifre:1,marcia:1,striscia:1,motore:1,arco:1,barre:1,icone:1,batteria:1,registri:1,avviso:1,logo:1,pila:1};
+const V3={tubo:1,cifre:1,marcia:1,striscia:1,motore:1,arco:1,barre:1,icone:1,batteria:1,registri:1,avviso:1,logo:1,pila:1,setup:1};
 const z2=n=>String(n).padStart(2,'0'),rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-const V3F={pila:rng(0,16).map(n=>'pila/'+z2(n)+'.png'),tubo:[...rng(0,32).map(n=>'tubo/v'+z2(n)),'tubo/v00b',...rng(0,10).map(n=>'tubo/b'+z2(n)),'tubo/g00',...rng(10,16).map(n=>'tubo/g'+n)].map(f=>f+'.png'),
+const V3F={setup:['setup/on.png','setup/off.png'],pila:rng(0,16).map(n=>'pila/'+z2(n)+'.png'),tubo:[...rng(0,32).map(n=>'tubo/v'+z2(n)),'tubo/v00b',...rng(0,10).map(n=>'tubo/b'+z2(n)),'tubo/g00',...rng(10,16).map(n=>'tubo/g'+n)].map(f=>f+'.png'),
   cifre:[...rng(0,9),'1bis'].map(n=>'cifre/'+n+'.png'),marcia:['D','N','R'].map(n=>'marcia/'+n+'.png'),striscia:['verde','gialla','rossa'].map(n=>'striscia/'+n+'.png'),
   motore:['dash/motore.png','dash/spina.png'],arco:[...rng(0,32).map(z2),'00b'].map(n=>'arco/'+n+'.png'),barre:[...rng(0,16).map(z2),'tronchetto','striscia'].map(n=>'barre/'+n+'.png'),
   icone:['BatteryV2R.png','MotorR.png','BatteryInfo2R.png','AlarmR.PNG','ErrorR.png','TripLogR.png','GyroscopeR.PNG','Street0.png','Tray_Error.png',...rng(1,5).flatMap(n=>['Street'+n+'.png','Street'+n+'R.png'])].map(f=>'icone/'+f),
@@ -4550,7 +4551,7 @@ const S={t:0,speed:0,prev:0,acc:0,soc:78,soh:96,pw:0,page:'dash',back:'dash',tri
   // stato dell'auto (comandi sotto il display): marcia, quadro, luci, freno a mano; disp: on | pop (avviso di spegnimento) | off
   car:'drive',ign:true,lights:false,hb:false,disp:'on',tm:0,
   // carica: livello di potenza (1-7, 0 = senza limite) e stop allo SOC%, come nelle Charging Prefs del web server
-  chgLvl:7,chgStop:90,chgKw:0,chgKwh:0,chgOn:false,c1:0,c2:0,ci2:2};
+  chgLvl:7,chgStop:90,setNo:1,pin1:false,maxOnce:false,abort:false,abF:0,chgKw:0,chgKwh:0,chgOn:false,c1:0,c2:0,ci2:2};
 // d: decimali, max: fondo scala di barre e arco, r: etichetta a destra dell'arco (portata o unita')
 const DATA={
   soc:{ic:'BatterySoc.jpg',max:100,d:1,r:'100',pct:1},soh:{ic:'BatterySoh.jpg',max:100,d:0,r:'100',pct:1},
@@ -4750,21 +4751,29 @@ function tomSetSVG(){
   let s=bx(55,10,325,62)+hd(55,10,57,'#ef8418','PAGE')+hd(113,10,267,'#f6a51e','DISPLAYED DATA')+'<rect x="112" y="10" width="1.6" height="62" fill="#e9eef5"/>'+
     tomImg('sgpg','Gyroscope.PNG',63,36,42,31)+'<g id="sgdd"></g>';
   s+=bx(55,80,147,63)+hd(55,80,147,'#ef8418','START PAGE')+tomImg('sgst','BatteryV2.png',104,106,48,35);
-  s+=bx(210,80,170,63)+hd(210,80,170,'#f6a51e','BRIGHTNESS')+pm(232,124)+pm(358,124,1)+'<g id="sgbr"></g>';
-  s+=bx(55,151,147,63)+hd(55,151,147,'#ef8418','ON CHARGE')+'<g id="sgch"></g>';
+  s+='<g id="sp1">'+bx(210,80,170,63)+hd(210,80,170,'#f6a51e','BRIGHTNESS')+pm(232,124)+pm(358,124,1)+'<g id="sgbr"></g>';
+  s+=bx(55,151,147,63)+hd(55,151,147,'#ef8418','ON CHARGE')+t3('sgch','setup/on.png',97,182,64,25);
   s+=bx(210,151,170,63)+hd(210,151,170,'#f6a51e','BATTERY KWH')+pm(232,195)+pm(358,195,1)+'<g id="sgkw"></g>';
   s+=bx(55,221,147,63)+hd(55,221,147,'#ef8418','GYROSCOPE')+'<rect x="88" y="251" width="82" height="23" rx="8" fill="#f4f6f9"/>'+tomTxt('',129,267,11.5,'#151515','middle','CALIBRATE');
-  s+=bx(210,221,170,63)+hd(210,221,170,'#f6a51e','BATTERY PAGE')+tomTxt('sgbp',295,269,16,'#f2f5f9','middle','MULTIPLE');
+  s+=bx(210,221,170,63)+hd(210,221,170,'#f6a51e','BATTERY PAGE')+tomTxt('sgbp',295,269,16,'#f2f5f9','middle','MULTIPLE')+tomImg('','SetupRed1.png',399,20,44,33)+'</g>';
+  // seconda pagina (manuale "Second settings page", foto settings_page2.jpg): impostazioni della carica
+  const bt=(id,cx,t)=>`<rect id="${id}" x="${cx-41}" y="251" width="82" height="23" rx="8" fill="#f4f6f9"/>`+tomTxt('',cx,267,11.5,'#151515','middle',t);
+  s+='<g id="sp2" display="none">'+bx(210,80,170,63)+hd(210,80,170,'#f6a51e','CHARGE LEVEL')+pm(232,124)+pm(358,124,1)+'<g id="sglv"></g>'+
+    bx(55,151,147,63)+hd(55,151,147,'#ef8418','PIN1 OUT')+t3('sgpin','setup/off.png',97,182,64,25)+
+    bx(210,151,170,63)+hd(210,151,170,'#f6a51e','STOP CHRG %')+pm(232,195)+pm(358,195,1)+'<g id="sgsc"></g>'+
+    bx(55,221,147,63)+hd(55,221,147,'#ef8418','MAX CHARGE')+bt('sgmx',129,'ONCE')+bx(210,221,170,63)+hd(210,221,170,'#f6a51e','CHARGE')+bt('sgab',295,'ABORT')+
+    tomImg('','SetupRed2.png',399,20,44,33)+'</g>';
   s+=tomTxt('',58,309,14,'#f2f5f9','start','SN')+tomTxt('',84,309,12,'#8d99a8','start','TOM-DEMO')+tomTxt('',212,309,14,'#f2f5f9','start','ESP')+tomSeg('2.4',250,293,20,{c:'o'})+
     tomTxt('',300,309,14,'#f2f5f9','start','LCD')+tomSeg('2.4',338,293,20,{c:'o'});
-  s+=tomImg('','SetupRed1.png',399,20,44,33)+'<rect x="403" y="61" width="36" height="3" rx="1.5" fill="#e3e9f0"/>'+tomImg('','WifiBianco.PNG',403,86,36,37)+tomImg('','MQTTbianco.PNG',403,144,36,37)+tomImg('','ExitIcon2.png',404,204,35,37);
+  s+='<rect x="403" y="61" width="36" height="3" rx="1.5" fill="#e3e9f0"/>'+tomImg('','WifiBianco.PNG',403,86,36,37)+tomImg('','MQTTbianco.PNG',403,144,36,37)+tomImg('','ExitIcon2.png',404,204,35,37);
   return s;}
 /* -- pagina di carica (manuale 3.x "The charging page", foto charging_page.jpg): layout della dashboard, SOC al posto della velocita',
    tre puntini per le impostazioni al posto della marcia, kW di carica con la spina in alto a destra, ETA al posto dell'ora, niente barra delle icone -- */
 const LVL_KW=[2.3,.4,.7,1,1.4,1.7,2.1,2.3];// livelli 1-7 delle Charging Prefs (0 = nessun limite)
+const chgTo=()=>S.maxOnce?100:S.chgStop;// SOC a cui si ferma la carica
 const CDAT={ckwh:{ic:'ChargedKwh.png',u:'KWh'},ceta:{ic:'CEta.png'},ckw:{ic:'ChargeKwh.png',u:'KW'},btemp:{ic:'Battery3_deg.jpg'},cdeg:{ic:'Charge_deg.png'},soh:{ic:'BatterySoh.jpg'}};
 const C1=['ckwh','ceta','ckw'],C2=['btemp','cdeg','soh'];
-function tomEta(){if(!S.chgOn||S.chgKw<.05)return 0;const to=S.chgStop<100?S.chgStop:100;
+function tomEta(){if(!S.chgOn||S.chgKw<.05)return 0;const to=chgTo();
   return Math.max(0,Math.round((to-S.soc)/100*S.battKwh*S.soh/100/(S.chgKw*.93)*60));}
 function cfmt(k){switch(k){
   case 'ckwh':return S.chgKwh.toFixed(1);case 'ceta':return String(tomEta());case 'ckw':return S.chgKw.toFixed(2);
@@ -4903,9 +4912,11 @@ function tomBuild(){
   h+=`<div class="pg" id="tplist" data-k="alarm">${svgOpen('tsLi')}${tomListSVG()}</svg>`+tZ('gear',0,0,54,68,'Dashboard')+tZ('lhead',222,2,60,44,'Registrazioni precedenti')+
     [0,1,2,3,4,5,6].map(i=>tZ('lsel',226,LRY()[0]+LRY()[1]*i,212,35,'Seleziona',{c:'k-al',d:`data-i="${i}"`})+tZ('thit',80,LRY()[0]+LRY()[1]*i,52,35,'Cambia il dato',{c:'k-th'})).join('')+
     tZ('trash',438,102,42,60,'Elimina i selezionati',{c:'k-al'})+tZ('exit',436,240,44,62,'Esci')+'</div>';
-  h+=`<div class="pg" id="tpset">${svgOpen('tsSet')}${tomSetSVG()}</svg>`+tZ('spg',55,33,57,39,'Pagina')+tZ('sst',55,103,147,40,'Pagina iniziale')+
-    tZ('bri-',210,103,44,40,'Luminosita meno')+tZ('bri+',336,103,44,40,'Luminosita piu')+tZ('chg',55,174,147,40,'In carica')+tZ('kwh-',210,174,44,40,'kWh meno')+tZ('kwh+',336,174,44,40,'kWh piu')+
-    tZ('cal',84,246,90,32,'Calibra')+tZ('bpm',210,244,170,40,'Pagina batteria')+tZ('exit',396,196,54,54,'Esci')+'</div>';
+  h+=`<div class="pg" id="tpset" data-k="1">${svgOpen('tsSet')}${tomSetSVG()}</svg>`+tZ('spg',55,33,57,39,'Pagina')+tZ('sst',55,103,147,40,'Pagina iniziale')+
+    tZ('bri-',210,103,44,40,'Luminosita meno',{c:'k-s1'})+tZ('bri+',336,103,44,40,'Luminosita piu',{c:'k-s1'})+tZ('chg',55,174,147,40,'In carica',{c:'k-s1'})+tZ('kwh-',210,174,44,40,'kWh meno',{c:'k-s1'})+tZ('kwh+',336,174,44,40,'kWh piu',{c:'k-s1'})+
+    tZ('cal',84,246,90,32,'Calibra',{c:'k-s1'})+tZ('bpm',210,244,170,40,'Pagina batteria',{c:'k-s1'})+tZ('sno',394,12,54,54,'Pagina impostazioni 1 o 2')+
+    tZ('lvl-',210,103,44,40,'Livello di carica meno',{c:'k-s2'})+tZ('lvl+',336,103,44,40,'Livello di carica piu',{c:'k-s2'})+tZ('pin',55,174,147,40,'Uscita PIN1',{c:'k-s2'})+tZ('stp-',210,174,44,40,'Stop carica meno',{c:'k-s2'})+tZ('stp+',336,174,44,40,'Stop carica piu',{c:'k-s2'})+
+    tZ('max',84,246,90,32,'Carica massima una volta',{c:'k-s2'})+tZ('abt',250,246,90,32,'Interrompi la carica',{c:'k-s2'})+tZ('exit',396,196,54,54,'Esci')+'</div>';
   h+=`<div class="pg" id="tpchg">${svgOpen('tsChg')}<rect width="480" height="320" fill="#000"/>${tomChgSVG()}</svg>`+
     tZ('set',20,14,40,56,'Impostazioni')+tZ('i2',86,54,62,38,'Valore della barra di potenza')+tZ('net',372,56,68,34,'MQTT e Wi-Fi')+
     tZ('c1',154,262,142,52,'Cambia il valore')+tZ('c2',298,262,142,52,'Cambia il valore')+'</div>';
@@ -5004,12 +5015,14 @@ function updList(){
   tH('lrows',g);tA('ltr','visibility',k==='thist'?'hidden':'visible');}
 const START=['bat','mot','binfo','trip','gyro'];
 function updSet(){
+  const two=S.setNo===2;tA('tpset','data-k',String(S.setNo));tA('sp1','display',two?'none':'inline');tA('sp2','display',two?'inline':'none');
+  if(two){tH('sglv',tomSeg(String(S.chgLvl),295,112,24,{a:'c'}));tH('sgsc',tomSeg(String(S.chgStop),295,183,24,{a:'c'}));
+    tHref('sgpin','3d/setup/'+(S.pin1?'on':'off')+'.png');tA('sgmx','fill',S.maxOnce?'#ff8c12':'#f4f6f9');tA('sgab','fill',S.t<S.abF?'#ff8c12':'#f4f6f9');}
   tHref('sgpg',PICON[S.setPg]);
   tH('sgdd',PAGES[S.setPg].items.map((k,i)=>tomImg('',DATA[k].ic,121+i*52,37,44,32)).join(''));
   tHref('sgst',PICON[S.startPg]);
   tH('sgbr',tomSeg(String(S.bright),295,112,24,{a:'c'}));tH('sgkw',tomSeg(S.battKwh.toFixed(1),295,183,24,{a:'c'}));
-  tH('sgch',`<rect x="98" y="183" width="62" height="22" rx="11" fill="${S.onCharge?'#20a63a':'#4a525c'}" stroke="#e9eef5" stroke-width="1.2"/><circle cx="${S.onCharge?148:110}" cy="194" r="8.5" fill="#f4f6f9"/>`+
-    tomTxt('',S.onCharge?120:140,199,12.5,'#fff','middle',S.onCharge?'ON':'OFF'));
+  tHref('sgch','3d/setup/'+(S.onCharge?'on':'off')+'.png');
   tT('sgbp',S.bpMulti?'MULTIPLE':'SINGLE');}
 function updChg(){
   const m=I2[S.ci2],kw=S.chgKw,v=m[0]==='kw'?kw:m[0]==='amp'?Math.abs(val('amp')):0;
@@ -5036,6 +5049,7 @@ function tomRefresh(){const p=S.page;
   if(p==='dash')updDash();else if(PAGES[p])updShared();else if(p==='binfo')updBinfo();else if(LISTS[p])updList();else if(p==='set')updSet();
   if(p!=='dash')updDash();}
 function tomGo(p){const ov=q=>!!LISTS[q]||q==='set';
+  if(p==='set'&&S.page!=='set')S.setNo=1;
   if(ov(p)&&!ov(S.page))S.back=S.page;if(LISTS[p]&&S.page!==p)S.lpg=0;
   const a=tE(PG_DIV[S.page]),b=tE(PG_DIV[p]);if(a!==b){a.classList.remove('on');b.classList.add('on');}
   S.page=p;tomRefresh();}
@@ -5072,6 +5086,12 @@ function tomAct(a,z,long){const pg=S.page;
     case 'chg':S.onCharge=!S.onCharge;break;
     case 'kwh-':case 'kwh+':S.battKwh=+clamp(S.battKwh+(a==='kwh+'?.1:-.1),4,20).toFixed(1);break;
     case 'bpm':S.bpMulti=!S.bpMulti;break;
+    case 'sno':S.setNo=3-S.setNo;break;
+    case 'lvl-':case 'lvl+':S.chgLvl=clamp(S.chgLvl+(a==='lvl+'?1:-1),0,7);break;// 0 = nessun limite
+    case 'stp-':case 'stp+':S.chgStop=clamp(S.chgStop+(a==='stp+'?5:-5),0,100);break;
+    case 'pin':S.pin1=!S.pin1;break;
+    case 'max':S.maxOnce=true;S.abort=false;break;// carica in corso o prossima: niente limiti di livello e SOC
+    case 'abt':S.abF=S.t+.6;if(S.car==='charge'&&!S.ign){S.abort=true;S.maxOnce=false;simStep(0);}break;// riparte riattaccando la spina
   }
   tomRefresh();}
 // tocco: azione immediata su pointerdown; le zone con data-hold agiscono al rilascio (tocco breve) o allo scadere della pressione lunga
@@ -5109,9 +5129,10 @@ function simStep(dt){
   if(drv)S.soc=Math.max(5,S.soc-.012*dt);S.odo+=sp/3600*dt*20;
   if(S.rec&&S.ign){const tr=tomTrip();tr.km+=sp/3600*dt*20;tr.kwh+=Math.max(0,S.pw)/3600*dt*20;if(drv)tr.sec+=dt*20;}
   // carica (quadro spento, spina inserita): potenza dal livello, si ferma allo SOC di stop; tempo accelerato x20 come i trip
-  if(S.car==='charge'&&!S.ign){const stop=S.chgStop<100?S.chgStop:100;S.chgOn=S.soc<stop-.05;
-    const kw=S.chgOn?LVL_KW[S.chgLvl]*.85*(S.soc>94?Math.max(.2,(100-S.soc)/6):1)+.015*Math.sin(t*1.7):0;
-    S.chgKw=kw;S.pw=-kw;S.soc=Math.min(stop,S.soc+kw*.93/S.battKwh*100/3600*dt*20);S.chgKwh+=kw*dt*20/3600;}
+  if(S.car==='charge'&&!S.ign){const stop=chgTo();S.chgOn=!S.abort&&S.soc<stop-.05;
+    if(S.maxOnce&&!S.chgOn)S.maxOnce=false;
+    const kw=S.chgOn?LVL_KW[S.maxOnce?0:S.chgLvl]*.85*(S.soc>94?Math.max(.2,(100-S.soc)/6):1)+.015*Math.sin(t*1.7):0;
+    S.chgKw=kw;S.pw=-kw;if(S.chgOn)S.soc=Math.min(stop,S.soc+kw*.93/S.battKwh*100/3600*dt*20);S.chgKwh+=kw*dt*20/3600;}
   else{S.chgOn=false;S.chgKw=0;}
   if(S.netBlink&&t>S.netBlink){S.netBlink=0;S.wifi=1;S.mqtt=1;}
 }
@@ -5164,15 +5185,15 @@ function tomIgnOff(){S.ign=false;S.speed=S.prev=S.acc=S.pw=0;tomSeqClear();if(to
   tomCtlSync();}
 const tomStartPg=()=>S.startPg||'dash';
 function tomSetCar(c){if(c===S.car)return;const was=S.car;S.car=c;
-  if(c==='charge'){S.chgKwh=0;S.ign=false;S.speed=S.prev=S.acc=S.pw=0;simStep(0);// la Twizy si carica solo a quadro spento
+  if(c==='charge'){S.chgKwh=0;S.abort=false;S.ign=false;S.speed=S.prev=S.acc=S.pw=0;simStep(0);// la Twizy si carica solo a quadro spento
     if(S.onCharge)tomWake('chg');else tomBlank();}// subito la pagina di carica, senza avviso ne' animazione di chiusura
-  else if(was==='charge'){// spina staccata
+  else if(was==='charge'){S.maxOnce=S.abort=false;// spina staccata
     if(S.disp!=='off'||tomSeq.length)tomBlank();
     if(c==='drive'){S.ign=true;tomWake(tomStartPg());}}
   else if(c==='drive'&&!S.ign){S.ign=true;tomWake(tomStartPg());}
   tomCtlSync();}
 function tomSetIgn(on){if(on===S.ign)return;
-  if(on){S.ign=true;if(S.car==='charge')S.car='park';tomWake(tomStartPg());}// girando la chiave la carica si interrompe
+  if(on){S.ign=true;if(S.car==='charge'){S.car='park';S.maxOnce=S.abort=false;}tomWake(tomStartPg());}// girando la chiave la carica si interrompe
   else tomIgnOff();
   tomCtlSync();}
 // comandi esterni (stato, quadro, luci, freno a mano): stessi pulsanti sul sito e nella demo, etichette a scelta
