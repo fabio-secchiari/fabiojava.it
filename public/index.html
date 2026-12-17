@@ -130,6 +130,14 @@ a.btn:hover,button.btn:hover{border-color:var(--accent)}
 .lcdbox{position:relative;width:480px;height:320px;transform-origin:center center;flex:none}
 .dlinks{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid #1b242e;background:#080d12}
 .dlinks .btn{padding:8px 12px;font-size:13px}
+.dev .lcdwrap{min-height:0;flex:0 1 auto}
+.dctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 16px;border-top:1px solid #1b242e;background:#0a0f14}
+.dctl .tcg{display:flex;align-items:center;gap:4px}
+.dctl .tcl{color:var(--muted);font-family:var(--mono);font-size:11.5px;margin-right:3px}
+.dctl button{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font:inherit;font-size:12.5px;color:var(--paper);cursor:pointer}
+.dctl button:hover{border-color:var(--paper)}
+.dctl button.on{background:var(--accent);border-color:var(--accent);color:#14110a}
+@media (max-height:560px){.dctl{padding:4px 10px;flex-wrap:nowrap;overflow-x:auto}.dctl .tcg{flex:none}.dctl button{padding:3px 8px}}
 @media (max-height:560px){.dev{padding:6px}.dbar{padding:5px 12px}.dbar .sim{display:none}.dbar #devX{margin-left:auto}.lcdwrap{height:calc(100vh - 112px);padding:4px}
   .dlinks{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}.dlinks .btn{white-space:nowrap;padding:5px 10px;flex:none}}
 .lcd{position:absolute;inset:0;background:#000;color:#fff;font-family:'IBM Plex Sans',Arial,sans-serif;overflow:hidden;border-radius:3px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:0 0 0 1px #0d1117,inset 0 0 30px rgba(70,130,255,.06)}
@@ -141,6 +149,10 @@ a.btn:hover,button.btn:hover{border-color:var(--accent)}
 .lcd .hz.prs{background:rgba(150,195,255,.16);box-shadow:inset 0 0 0 1.5px rgba(185,215,255,.55);transition:none}
 .lcd .hz.hold::after{content:"";position:absolute;left:12%;bottom:3px;height:2px;width:0;border-radius:2px;background:#ffa31a;animation:tomHold var(--hold,3s) linear forwards}
 @keyframes tomHold{to{width:76%}}
+.lcd .tomly{position:absolute;inset:0;display:none;background:#000}
+.lcd .tomly.on{display:block}
+.lcd .tompop{z-index:5}
+.lcd .tomcur{z-index:6;opacity:0;transition:opacity .3s linear;pointer-events:none}
 .lcd .pg[data-k="thist"] .hz.k-al,.lcd .pg[data-k="alarm"] .hz.k-th,.lcd .pg[data-k="error"] .hz.k-th{display:none}
 
 @media (max-width:720px){
@@ -206,6 +218,7 @@ a.btn:hover,button.btn:hover{border-color:var(--accent)}
   <div class="frame">
     <div class="dbar"><b>ToM+</b><span class="sim">demo con dati simulati · tocca e tieni premuto come sul vero display</span><button class="ghost" id="devWeb" type="button">Web server</button><button class="ghost" id="devX" type="button">Chiudi</button></div>
     <div class="lcdwrap" id="lcdwrap"><div class="lcdbox" id="lcdbox"><div class="lcd" id="lcd"></div></div></div>
+    <div class="dctl" id="devC" role="toolbar" aria-label="Stato della Twizy"></div>
     <div class="dlinks" id="devL"></div>
   </div>
 </div>
@@ -4247,18 +4260,19 @@ function adoptCar(root){
 function drawScreen(t,hover){
   // stessa dashboard del TwizOMeter (SVG della pagina, icone originali in data URL), rasterizzata al massimo 4 volte al secondo
   const R=TOM_SCR,x=screenCtx;
-  if(!simTimer&&t-R.lt>=.1){if(R.lt)simStep(Math.min(.25,t-R.lt));R.lt=t;updDash();}
+  if(!simTimer&&t-R.lt>=.1){if(R.lt)simStep(Math.min(.25,t-R.lt));R.lt=t;if(S.disp==='on'){if(S.page==='chg')updChg();else updDash();}}
   if(R.ready&&!R.busy&&R.ver!==tomVer&&t-R.at>=.25){
     R.busy=true;R.ver=tomVer;R.at=t;
-    const s=new XMLSerializer().serializeToString(tE('tsDash')).replace('>','>'+TOM_DEFS).replace(/href="icons\/([^"]+)"/g,(m,f)=>'href="'+(R.data[f]||'')+'"');
+    const s=new XMLSerializer().serializeToString(tE(S.page==='chg'?'tsChg':'tsDash')).replace('>','>'+TOM_DEFS).replace(/href="icons\/([^"]+)"/g,(m,f)=>'href="'+(R.data[f]||'')+'"');
     const im=new Image(),url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
     im.onload=()=>{URL.revokeObjectURL(url);R.img=im;R.busy=false;R.dirty=true;};
     im.onerror=()=>{URL.revokeObjectURL(url);R.busy=false;};
     im.src=url;}
-  if(!R.dirty&&R.hov===hover)return;
-  R.dirty=false;R.hov=hover;
+  const on=S.disp==='on';// display spento (quadro OFF): schermo nero anche sul cruscotto 3D
+  if(!R.dirty&&R.hov===hover&&R.on===on)return;
+  R.dirty=false;R.hov=hover;R.on=on;
   x.fillStyle='#000';x.fillRect(0,0,720,480);
-  if(R.img)x.drawImage(R.img,0,0,720,480);
+  if(R.img&&on)x.drawImage(R.img,0,0,720,480);
   if(hover){x.strokeStyle='#f2a93b';x.lineWidth=8;x.strokeRect(4,4,712,472);}
   screenTex.needsUpdate=true;
 }
@@ -4519,7 +4533,11 @@ const ICON=n=>'icons/'+n;
 const S={t:0,speed:0,prev:0,acc:0,soc:78,soh:96,pw:0,page:'dash',back:'dash',tripNo:5,rec:true,
   trips:[null,{km:3.2,kwh:.31,sec:540},{km:18.6,kwh:1.62,sec:2460},{km:7.9,kwh:.74,sec:1130},{km:41.3,kwh:3.9,sec:5120},{km:12.4,kwh:1.05,sec:1234}],
   odo:23013,i2:0,b1:0,b2:0,date:false,p4:'alarm',lpg:0,cell:0,thItem:0,wifi:1,mqtt:0,netBlink:0,err:true,
-  bright:100,onCharge:true,battKwh:6.1,bpMulti:true,setPg:'gyro',startPg:'bat'};
+  bright:100,onCharge:true,battKwh:6.1,bpMulti:true,setPg:'gyro',startPg:'bat',
+  // stato dell'auto (comandi sotto il display): marcia, quadro, luci, freno a mano; disp: on | pop (avviso di spegnimento) | off
+  car:'drive',ign:true,lights:false,hb:false,disp:'on',tm:0,
+  // carica: livello di potenza (1-7, 0 = senza limite) e stop allo SOC%, come nelle Charging Prefs del web server
+  chgLvl:7,chgStop:90,chgKw:0,chgKwh:0,chgOn:false,c1:0,c2:0,ci2:2};
 // d: decimali, max: fondo scala di barre e arco, r: etichetta a destra dell'arco (portata o unita')
 const DATA={
   soc:{ic:'BatterySoc.jpg',max:100,d:1,r:'100',pct:1},soh:{ic:'BatterySoh.jpg',max:100,d:0,r:'100',pct:1},
@@ -4559,7 +4577,7 @@ function val(k){const sp=S.speed,tr=tomTrip(),t=S.t;
     case 'rpm':return sp*93;case 'nm':return clamp(S.pw*3.4,-20,57);case 'mtemp':return 33+sp*.08+Math.min(15,t*.01);
     case 'ttm':return tr.sec/60;case 'tkm':return tr.km;case 'tkwh':return tr.kwh;case 't100':return tr.km>.3?tr.kwh/tr.km*100:8.5;
     case 'tkr':return val('kwh')/Math.max(4,val('t100'))*100;case 'tkmh':return tr.sec>30?tr.km/(tr.sec/3600):0;
-    case 'acc':return S.acc;case 'incl':return 4*Math.sin(t*.21)+1.5*Math.sin(t*.9);case 'up':return 6*Math.sin(t*.13+1);
+    case 'acc':return S.acc;case 'incl':return 4*Math.sin(S.tm*.21)+1.5*Math.sin(S.tm*.9);case 'up':return 6*Math.sin(S.tm*.13+1);
     case 'timer':return 3+t/60;case 'gtemp':return 27;case 'odo':return S.odo;case 'kmrc':return val('kwh')/8.4*100;case 'kmhr':return S.soc*.62;
   }return 0;}
 function tomCell(i){return 3.45+S.soc*.0028-S.pw*.004+CELLOFF[i];}
@@ -4608,6 +4626,7 @@ const TOM_DEFS='<defs>'+tomLg('tomSH',1,[[0,'#fff'],[.55,'#e8f0fa'],[1,'#98aecb'
   tomLg('tomGl',0,[[0,'rgba(255,255,255,.28)'],[.35,'rgba(255,255,255,0)'],[.8,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']])+
   tomLg('tomTr',0,[[0,'#6f98dc'],[.45,'#dce9ff'],[1,'#5f88cc']])+
   '<linearGradient id="tomPwA" gradientUnits="userSpaceOnUse" x1="141" y1="0" x2="380" y2="0"><stop offset="0" stop-color="#2bd640"/><stop offset=".45" stop-color="#c6e51f"/><stop offset=".75" stop-color="#ffae1a"/><stop offset="1" stop-color="#ff3b22"/></linearGradient>'+
+  '<linearGradient id="tomPwC" gradientUnits="userSpaceOnUse" x1="141" y1="0" x2="381" y2="0"><stop offset="0" stop-color="#23c42e"/><stop offset=".6" stop-color="#4fe03a"/><stop offset=".6" stop-color="#ecea1c"/><stop offset=".84" stop-color="#f6e62a"/><stop offset=".84" stop-color="#e2343f"/><stop offset="1" stop-color="#e2343f"/></linearGradient>'+
   '<linearGradient id="tomPwR" gradientUnits="userSpaceOnUse" x1="141" y1="24" x2="70" y2="90"><stop offset="0" stop-color="#7fdcff"/><stop offset="1" stop-color="#1f6dff"/></linearGradient>'+
   '<radialGradient id="tomCor" gradientUnits="userSpaceOnUse" cx="86" cy="40" r="24">'+ARCST([[.33,'#353d47'],[.5,'#c3ccd7'],[.66,'#fff'],[.83,'#8a96a4'],[1,'#2f363f']])+'</radialGradient>'+
   '<radialGradient id="tomArcM" gradientUnits="userSpaceOnUse" cx="335" cy="101" r="108" gradientTransform="translate(0 13.1) scale(1 .87)">'+ARCST([[.64,'#323a45'],[.71,'#7f8b9a'],[.78,'#dbe2ea'],[.84,'#fff'],[.9,'#a2adba'],[.97,'#535d69'],[1,'#29303a']])+'</radialGradient>'+
@@ -4649,22 +4668,28 @@ function tomRowsSVG(p){let s='';
     s+=`<g id="${p}sg${i}"></g><rect x="140" y="1" width="8" height="24" rx="3.5" fill="url(#tomMV)"/><ellipse cx="84" cy="70" rx="64" ry="1.9" fill="url(#tomGlw)"/></g>`+
       tomImg(p+'ri'+i,'BatterySoc.jpg',62,T+31,48,35)+`<g id="${p}rv${i}"></g>`;}
   return s;}
+// tubo a L della barra di potenza (dashboard e pagina di carica): riempimento a destra (gA) e blu a sinistra
+const tomTubeSVG=(p,gA)=>'<path d="M62 40A24 24 0 0 1 86 16L86 32A8 8 0 0 0 78 40Z" fill="url(#tomCor)"/><rect x="85.5" y="16" width="287" height="16" fill="url(#tomMH)"/><path d="M372 16L387 24L372 32Z" fill="url(#tomMH)"/>'+
+    '<rect x="62" y="39.5" width="16" height="45" fill="url(#tomMV)"/><path d="M62 84L70 98L78 84Z" fill="url(#tomMV)"/>'+
+    `<path id="${p}pA" d="M141 24L381 24" pathLength="100" stroke="url(#${gA})" stroke-width="9" fill="none" stroke-dasharray="0 100" opacity=".95"/>`+
+    `<path id="${p}pR" d="M141 24L86 24A16 16 0 0 0 70 40L70 91" pathLength="100" stroke="url(#tomPwR)" stroke-width="9" fill="none" stroke-dasharray="0 100" opacity=".95"/>`+
+    '<rect x="137" y="13.5" width="8" height="21" rx="2" fill="url(#tomMV)"/>';
+// batteria 3D; sw: striscia animata della carica sopra il livello (SMIL, nessun lavoro per frame in JS)
+const tomBattSVG=(p,sw)=>'<rect x="61" y="110" width="28" height="9" rx="2.5" fill="url(#tomMH)"/><rect x="45" y="117" width="60" height="11" rx="4" fill="url(#tomMH)"/><rect x="51" y="127" width="48" height="85" fill="#06080b"/>'+
+    `<rect id="${p}bf" x="57" y="150" width="36" height="62" fill="#ff6a1a"/>`+
+    (sw?`<rect id="${p}bsw" x="57" y="127" width="36" height="0" fill="#ff6a1a" visibility="hidden"><animate id="${p}bsy" attributeName="y" values="211;127" dur="1s" repeatCount="indefinite"/><animate id="${p}bsh" attributeName="height" values="0;84" dur="1s" repeatCount="indefinite"/><animate id="${p}bso" attributeName="opacity" values=".85;.1" dur="1s" repeatCount="indefinite"/></rect>`:'')+
+    '<rect x="57" y="127" width="36" height="85" fill="url(#tomGl)"/>'+
+    '<path d="M81 139L66 172L75.5 172L70 199L87 162L77.5 162L84 139Z" fill="#f2f5f9" stroke="#3a4048" stroke-width=".8" stroke-linejoin="round"/>'+
+    '<rect x="47" y="127" width="10" height="85" fill="url(#tomMV)"/><rect x="93" y="127" width="10" height="85" fill="url(#tomMV)"/><rect x="45" y="211" width="60" height="11" rx="4" fill="url(#tomMH)"/><ellipse cx="75" cy="224.5" rx="30" ry="2.2" fill="url(#tomGlw)"/>';
 function tomDashSVG(){
   let s=tomGearSVG('d',31,52,54,[14,58,36]);
   // barra di potenza: tubo a L con punta, si riempie dalla tacca centrale (verde in trazione, blu in recupero)
-  s+='<path d="M62 40A24 24 0 0 1 86 16L86 32A8 8 0 0 0 78 40Z" fill="url(#tomCor)"/><rect x="85.5" y="16" width="287" height="16" fill="url(#tomMH)"/><path d="M372 16L387 24L372 32Z" fill="url(#tomMH)"/>'+
-    '<rect x="62" y="39.5" width="16" height="45" fill="url(#tomMV)"/><path d="M62 84L70 98L78 84Z" fill="url(#tomMV)"/>'+
-    '<path id="dpA" d="M141 24L381 24" pathLength="100" stroke="url(#tomPwA)" stroke-width="9" fill="none" stroke-dasharray="0 100" opacity=".95"/>'+
-    '<path id="dpR" d="M141 24L86 24A16 16 0 0 0 70 40L70 91" pathLength="100" stroke="url(#tomPwR)" stroke-width="9" fill="none" stroke-dasharray="0 100" opacity=".95"/>'+
-    '<rect x="137" y="13.5" width="8" height="21" rx="2" fill="url(#tomMV)"/>';
+  s+=tomTubeSVG('d','tomPwA');
   s+=tomTxt('di2a',99,70,12.5,'#eef3f9','middle','N')+tomTxt('di2b',99,86,12.5,'#eef3f9','middle','M')+'<g id="di2v"></g>';
   s+=tomStatusSVG('d',199,52,439)+'<g id="dclk"></g>'+tomImg('dmq','Tray_MqttOff.png',376,63,31,21)+tomImg('dwf','Tray_WiFi.png',410,63,26,21);
   s+=`<g transform="translate(390 4) scale(.98)"><path d="${TOM_ENG}" fill="#eef2f6" fill-rule="evenodd"/><path d="M47.5 22L36.5 36L42.5 36L38.5 46.5L50.5 31.5L44.3 31.5L49.5 22Z" fill="#3ddc3a" stroke="#1f8f1c" stroke-width=".6" stroke-linejoin="round"/></g>`;
   // batteria 3D con riempimento colorato secondo lo SOC
-  s+='<rect x="61" y="110" width="28" height="9" rx="2.5" fill="url(#tomMH)"/><rect x="45" y="117" width="60" height="11" rx="4" fill="url(#tomMH)"/><rect x="51" y="127" width="48" height="85" fill="#06080b"/>'+
-    '<rect id="dbf" x="57" y="150" width="36" height="62" fill="#ff6a1a"/><rect x="57" y="127" width="36" height="85" fill="url(#tomGl)"/>'+
-    '<path d="M81 139L66 172L75.5 172L70 199L87 162L77.5 162L84 139Z" fill="#f2f5f9" stroke="#3a4048" stroke-width=".8" stroke-linejoin="round"/>'+
-    '<rect x="47" y="127" width="10" height="85" fill="url(#tomMV)"/><rect x="93" y="127" width="10" height="85" fill="url(#tomMV)"/><rect x="45" y="211" width="60" height="11" rx="4" fill="url(#tomMH)"/><ellipse cx="75" cy="224.5" rx="30" ry="2.2" fill="url(#tomGlw)"/>';
+  s+=tomBattSVG('d');
   s+='<g id="dsoc"></g>'+tomErrSVG('d',61,276,38,20,12)+'<g id="dspd"></g>';
   s+='<rect id="dlimg" x="171" y="248.5" width="258" height="11" rx="5.5" fill="#2bd646" opacity=".18"/><rect id="dlim" x="171" y="252" width="258" height="4" rx="2" fill="#2bd646"/>';
   s+=tomImg('db1i','tKm.png',161,268,48,35)+'<g id="db1v"></g>'+tomImg('db2i','KmRCalc.PNG',305,267,48,36)+'<g id="db2v"></g>';
@@ -4697,6 +4722,84 @@ function tomSetSVG(){
     tomTxt('',300,309,14,'#f2f5f9','start','LCD')+tomSeg('2.4',338,293,20,{c:'o'});
   s+=tomImg('','SetupRed1.png',399,20,44,33)+'<rect x="403" y="61" width="36" height="3" rx="1.5" fill="#e3e9f0"/>'+tomImg('','WifiBianco.PNG',403,86,36,37)+tomImg('','MQTTbianco.PNG',403,144,36,37)+tomImg('','ExitIcon2.png',404,204,35,37);
   return s;}
+/* -- pagina di carica (manuale 3.x "The charging page", foto charging_page.jpg): layout della dashboard, SOC al posto della velocita',
+   tre puntini per le impostazioni al posto della marcia, kW di carica con la spina in alto a destra, ETA al posto dell'ora, niente barra delle icone -- */
+const LVL_KW=[2.3,.4,.7,1,1.4,1.7,2.1,2.3];// livelli 1-7 delle Charging Prefs (0 = nessun limite)
+const CDAT={ckwh:{ic:'ChargedKwh.png',u:'KWh'},ceta:{ic:'CEta.png'},ckw:{ic:'ChargeKwh.png',u:'KW'},btemp:{ic:'Battery3_deg.jpg'},cdeg:{ic:'Charge_deg.png'},soh:{ic:'BatterySoh.jpg'}};
+const C1=['ckwh','ceta','ckw'],C2=['btemp','cdeg','soh'];
+function tomEta(){if(!S.chgOn||S.chgKw<.05)return 0;const to=S.chgStop<100?S.chgStop:100;
+  return Math.max(0,Math.round((to-S.soc)/100*S.battKwh*S.soh/100/(S.chgKw*.93)*60));}
+function cfmt(k){switch(k){
+  case 'ckwh':return S.chgKwh.toFixed(1);case 'ceta':return String(tomEta());case 'ckw':return S.chgKw.toFixed(2);
+  case 'btemp':return val('btemp').toFixed(1);case 'cdeg':return String(Math.round(23+S.chgKw*6));case 'soh':return S.soh+'%';}return '';}
+// lettere dell'unita' impilate (K / W / h) accanto alle cifre, come sul display
+const tomUnit=(x,y,u)=>u.split('').map((c,i)=>tomTxt('',x,y+8.5+i*8.5,9.5,'#eef3f9','middle',c)).join('');
+function tomChgSVG(){
+  let s=tomImg('','3Dots.PNG',24,23,26,40)+tomTubeSVG('c','tomPwC');
+  s+=tomTxt('ci2a',99,70,12.5,'#eef3f9','middle','N')+tomTxt('ci2b',99,86,12.5,'#eef3f9','middle','M')+'<g id="ci2v"></g>';
+  // kW di carica e spina con fulmine verde
+  s+='<g id="ckw"></g><g transform="translate(394 44)"><path d="M0 8.5H30" stroke="url(#tomMV)" stroke-width="3.2" stroke-linecap="round"/>'+
+    '<path d="M28 5.5L33 2H55V15H33L28 11.5Z" fill="url(#tomMH)" stroke="#5d6a78" stroke-width=".6" stroke-linejoin="round"/>'+
+    '<path d="M55 4.5H72M55 12.5H72" stroke="url(#tomMV)" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path d="M45.5 3.5L39 9.2L42.6 9.2L40.4 13.6L47 7.6L43.4 7.6Z" fill="#7fe236" stroke="#2e8f12" stroke-width=".4" stroke-linejoin="round"/></g>';
+  // icona Twizy e destinazione, linea, ETA (minuti) e icone di rete
+  s+=tomImg('cst','Street0Ok_v2.png',199,52,52,35)+'<rect x="250.5" y="83" width="188.5" height="2.8" rx="1.4" fill="url(#tomLn)"/><g id="ceta"></g>'+
+    tomImg('cmq','Tray_MqttOff.png',376,63,31,21)+tomImg('cwf','Tray_WiFi.png',410,63,26,21);
+  s+=tomBattSVG('c',1)+'<g id="ckwh"></g><g id="csoc"></g>';
+  s+=tomImg('cb1i','ChargedKwh.png',161,268,48,35)+'<g id="cb1v"></g>'+tomImg('cb2i','Battery3_deg.jpg',305,267,48,36)+'<g id="cb2v"></g>';
+  return s;}
+/* -- avviso allo spegnimento (manuale 4.x "Warning messages at power-off", foto pop-up_finale.png):
+   fondo nero, bordo a trattini giallo-verdi sopra una linea blu, triangolo giallo al centro del lato alto, righe arancioni in maiuscolo -- */
+const POP={x0:45,y0:70,x1:435,y1:251,cx:240,lw:306};// lw: larghezza della riga piu' lunga (HANDBRAKE NOT ENGAGED) misurata sulla foto
+function tomPopSVG(){const {x0,y0,x1,y1}=POP,K=2;
+  let s='<defs><linearGradient id="tomDh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9dc4a"/><stop offset=".5" stop-color="#dcfcc4"/><stop offset="1" stop-color="#b9dc4a"/></linearGradient>'+
+    '<linearGradient id="tomDv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9dc4a"/><stop offset=".5" stop-color="#dcfcc4"/><stop offset="1" stop-color="#b9dc4a"/></linearGradient>'+
+    '<linearGradient id="tomTri" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6fdb4"/><stop offset=".55" stop-color="#dcef48"/><stop offset="1" stop-color="#c3dc26"/></linearGradient></defs>';
+  s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="none" stroke="#1d7cf2" stroke-width="3.2"/>`;
+  let d='',v='';const f=n=>n.toFixed(1);
+  // trattini obliqui distribuiti tra gli angoli (gli angoli hanno un tassello quadrato)
+  // misure dalla foto: in orizzontale trattino 14.7 ogni 24.8, spesso 8; in verticale 11 ogni 20, spesso 7
+  const run=(a,b,D,P,cb)=>{const n=Math.floor((b-a-6)/P),st=a+(b-a-(n*P-(P-D)))/2;for(let i=0;i<n;i++)cb(st+i*P,D);};
+  [y0,y1].forEach(y=>run(x0,x1,14.7,24.8,(a,D)=>{if(y===y0&&Math.abs(a+D/2-POP.cx)<30)return;const T=8;
+    d+=`M${f(a+K)} ${f(y-T/2)}H${f(a+D+K)}L${f(a+D-K)} ${f(y+T/2)}H${f(a-K)}Z`;}));
+  [x0,x1].forEach(x=>run(y0,y1,11,20,(a,D)=>{const T=7;v+=`M${f(x-T/2)} ${f(a)}L${f(x+T/2)} ${f(a+K)}V${f(a+D+K)}L${f(x-T/2)} ${f(a+D)}Z`;}));
+  s+=`<path d="${d}" fill="url(#tomDh)" stroke="#c4e45a" stroke-width="1" stroke-linejoin="round"/><path d="${v}" fill="url(#tomDv)" stroke="#c4e45a" stroke-width="1" stroke-linejoin="round"/>`;
+  s+=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(c=>`<rect x="${c[0]-4.8}" y="${c[1]-4.8}" width="9.6" height="9.6" rx="3" fill="url(#tomDh)" stroke="#c7df34" stroke-width="1"/>`).join('');
+  // triangolo di pericolo centrato sul lato alto
+  const cx=POP.cx;
+  s+=`<path d="M${cx} ${y0-12}L${cx+21.5} ${y0+21}H${cx-21.5}Z" fill="url(#tomTri)" stroke="#a9c3c0" stroke-width="4" stroke-linejoin="round"/>`+
+    `<path d="M${cx} ${y0-9.6}L${cx+19} ${y0+19.4}H${cx-19}Z" fill="none" stroke="#56622a" stroke-width=".7" stroke-linejoin="round"/>`+
+    `<path d="M${cx-2.4} ${y0-1.5}H${cx+2.4}L${cx+1.3} ${y0+11}H${cx-1.3}Z" fill="#141a10" stroke="#141a10" stroke-width="1" stroke-linejoin="round"/><circle cx="${cx}" cy="${y0+15.6}" r="2.2" fill="#141a10"/>`;
+  return s+'<g id="ovl"></g>'+`<text id="ovm" x="-999" y="-99" font-size="24" ${TOMP}>HANDBRAKE NOT ENGAGED</text>`;}
+const TOMP="font-family=\"'Segoe UI','Open Sans','Noto Sans',Arial,'Liberation Sans',sans-serif\" font-weight=\"700\"";
+/* -- animazione di chiusura (video dell'autore, ToM+ allo spegnimento): logo TwizOMeter con arco, Twizy, bandiere e scritta;
+   l'arco si svuota, la Twizy esce a destra, scritta e bandiere scendono fuori dallo schermo. Rifatta con la grafica 3D del simulatore. -- */
+const LOGO={cx:240,cy:148,R:102,r:80,n:32};
+function tomLogoSVG(){const {cx,cy,R,r,n}=LOGO,pt=(a,k)=>(cx+Math.cos(a)*k).toFixed(2)+' '+(cy-Math.sin(a)*k).toFixed(2);
+  const RS=(id,st)=>`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}">`+ARCST(st)+'</radialGradient>';
+  let s='<defs>'+RS('tomLgM',[[.78,'#323a45'],[.83,'#7f8b9a'],[.88,'#dbe2ea'],[.92,'#fff'],[.95,'#a2adba'],[.985,'#535d69'],[1,'#29303a']])+
+    RS('tomLgO',[[.78,'#6b2600'],[.83,'#c85a08'],[.88,'#ff9a26'],[.92,'#ffd08a'],[.95,'#f38a14'],[.985,'#a84500'],[1,'#5a2000']])+
+    '<pattern id="tomChk" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#eaf4ff"/><rect width="4.5" height="4.5" fill="#8fc0ec"/><rect x="4.5" y="4.5" width="4.5" height="4.5" fill="#8fc0ec"/></pattern>'+
+    tomLg('tomLgT',1,[[0,'#ffc56a'],[.45,'#ff8a1e'],[1,'#d24f06']])+'</defs>';
+  // arco 3D a 32 tasselli (come quello delle pagine valori), pieno in arancione, con le barrette metalliche alle estremita'
+  s+='<g id="lgArc">';
+  for(let i=0;i<n;i++){const a0=Math.PI*(1-i/n),a1=Math.PI*(1-(i+1)/n);
+    s+=`<path id="lga${i}" d="M${pt(a0,R)}A${R} ${R} 0 0 1 ${pt(a1,R)}L${pt(a1,r)}A${r} ${r} 0 0 0 ${pt(a0,r)}Z" fill="url(#tomLgO)" stroke="#0c1015" stroke-width=".7"/>`;}
+  s+=`<rect x="${cx-R-5}" y="${cy-1}" width="${R-r+10}" height="9" rx="2" fill="url(#tomMH)"/><rect x="${cx+r-5}" y="${cy-1}" width="${R-r+10}" height="9" rx="2" fill="url(#tomMH)"/></g>`;
+  s+=`<g id="lgCar">${tomTwizy(cx-41,cy-56,88)}</g>`;
+  // bandiere a scacchi incrociate
+  const flag=sx=>`<g transform="translate(${cx+sx*17} 228) scale(${sx*1.15} 1.15) rotate(-36)"><path d="M0 2V-66" stroke="#d7e0ea" stroke-width="2.6" stroke-linecap="round"/>`+
+    '<path d="M-1 -66C-13 -71 -25 -61 -44 -65L-44 -38C-25 -34 -13 -44 -1 -39Z" fill="url(#tomChk)" stroke="#5f8fbe" stroke-width="1.1" stroke-linejoin="round"/></g>';
+  s+=`<g id="lgFlg">${flag(1)}${flag(-1)}</g>`;
+  // scritta TWIZ (goccia) OMETER e BY FABIO JAVA: arancione, stretta e pesante (textLength la rende uguale su ogni font)
+  const TF="font-family=\"Impact,'Haettenschweiler','Arial Narrow','Liberation Sans Narrow','Arial Black',Arial,sans-serif\" font-weight=\"900\"";
+  const tx=(x,y,sz,len,anc,t)=>`<text x="${x}" y="${y}" font-size="${sz}" ${TF} text-anchor="${anc}" textLength="${len}" lengthAdjust="spacingAndGlyphs" fill="url(#tomLgT)" stroke="#5a1c00" stroke-width=".7" paint-order="stroke">${t}</text>`;
+  const orn=(x,d)=>`<g transform="translate(${x} 284) scale(${d} 1)"><path d="M0 0H30" stroke="#ff8a1e" stroke-width="2"/><path d="M30 -4.5L40 0L30 4.5L33 0Z" fill="#ff8a1e"/><path d="M9 -3.5L15 0L9 3.5L3 0Z" fill="#ffb04a"/></g>`;
+  s+='<g id="lgTxt">'+tx(cx-52,262,36,76,'end','TWIZ')+
+    `<path d="M${cx-38} 236C${cx-31} 245 ${cx-29.5} 250 ${cx-29.5} 254C${cx-29.5} 259 ${cx-33.5} 262 ${cx-38} 262C${cx-42.5} 262 ${cx-46.5} 259 ${cx-46.5} 254C${cx-46.5} 250 ${cx-45} 245 ${cx-38} 236Z" fill="url(#tomLgT)" stroke="#5a1c00" stroke-width=".7"/>`+
+    `<path d="M${cx-41.5} 252C${cx-41.5} 249 ${cx-40} 246 ${cx-38.5} 244" stroke="#ffe0a8" stroke-width="1.4" fill="none" stroke-linecap="round"/>`+
+    tx(cx-24,262,36,150,'start','OMETER')+tx(cx,290,17,120,'middle','BY FABIO JAVA')+orn(cx-112,1)+orn(cx+112,-1)+'</g>';
+  return s;}
 
 /* -- costruzione unica delle pagine e zone di tocco -- */
 const lcd=$('#lcd');
@@ -4721,6 +4824,12 @@ function tomBuild(){
   h+=`<div class="pg" id="tpset">${svgOpen('tsSet')}${tomSetSVG()}</svg>`+tZ('spg',55,33,57,39,'Pagina')+tZ('sst',55,103,147,40,'Pagina iniziale')+
     tZ('bri-',210,103,44,40,'Luminosita meno')+tZ('bri+',336,103,44,40,'Luminosita piu')+tZ('chg',55,174,147,40,'In carica')+tZ('kwh-',210,174,44,40,'kWh meno')+tZ('kwh+',336,174,44,40,'kWh piu')+
     tZ('cal',84,246,90,32,'Calibra')+tZ('bpm',210,244,170,40,'Pagina batteria')+tZ('exit',396,196,54,54,'Esci')+'</div>';
+  h+=`<div class="pg" id="tpchg">${svgOpen('tsChg')}<rect width="480" height="320" fill="#000"/>${tomChgSVG()}</svg>`+
+    tZ('set',20,14,40,56,'Impostazioni')+tZ('i2',86,54,62,38,'Valore della barra di potenza')+tZ('net',372,56,68,34,'MQTT e Wi-Fi')+
+    tZ('c1',154,262,142,52,'Cambia il valore')+tZ('c2',298,262,142,52,'Cambia il valore')+'</div>';
+  // livelli sopra le pagine: avviso di spegnimento, animazione di chiusura, tenda nera (display spento)
+  h+=`<div class="tomly tompop" id="tppop">${svgOpen('tsPop')}${tomPopSVG()}</svg></div>`+
+    `<div class="tomly tompop" id="tplogo">${svgOpen('tsLogo')}${tomLogoSVG()}</svg></div><div class="tomly tomcur" id="tpcur"></div>`;
   lcd.innerHTML=h;}
 tomBuild();
 
@@ -4731,9 +4840,9 @@ function tH(id,html){if(TB[id]===html)return;TB[id]=html;tE(id).innerHTML=html;t
 function tA(id,at,v){const key=id+'|'+at;if(TB[key]===v)return;TB[key]=v;const e=tE(id);if(v===null)e.removeAttribute(at);else e.setAttribute(at,v);tomVer++;}
 function tT(id,v){const key=id+'|t';if(TB[key]===v)return;TB[key]=v;tE(id).textContent=v;tomVer++;}
 const tHref=(id,f)=>tA(id,'href',ICON(f));
-const PG_DIV={dash:'tpdash',bat:'tpsh',mot:'tpsh',trip:'tpsh',gyro:'tpsh',binfo:'tpbinfo',alarm:'tplist',error:'tplist',thist:'tplist',set:'tpset'};
+const PG_DIV={dash:'tpdash',bat:'tpsh',mot:'tpsh',trip:'tpsh',gyro:'tpsh',binfo:'tpbinfo',alarm:'tplist',error:'tplist',thist:'tplist',set:'tpset',chg:'tpchg'};
 const GEARC={N:'#2bd646',D:'#f0c419',R:'#ff3b30'};
-function tomGear(p){const g=S.speed>.5?'D':'N';tT(p+'gear',g);tA(p+'gul','fill',GEARC[g]);}
+function tomGear(p){const g=S.car==='drive'&&S.ign?'D':'N';tT(p+'gear',g);tA(p+'gul','fill',GEARC[g]);}
 function tomArc(p,f){const on=Math.round(f*32),k=p+'arc',last=TB[k]===undefined?0:TB[k];if(on===last)return;
   for(let i=Math.min(on,last);i<Math.max(on,last);i++)tE(p+'a'+i).setAttribute('fill',i<on?'url(#tomArcG)':'url(#tomArcM)');TB[k]=on;tomVer++;}
 function tomNet(p){const bl=S.netBlink&&Math.floor(S.t*3)%2;tHref(p+'wf',S.wifi?'Tray_WiFi.png':'Tray_WiFiOff.png');tHref(p+'mq',S.mqtt?'Tray_Mqtt.png':'Tray_MqttOff.png');
@@ -4809,7 +4918,28 @@ function updSet(){
   tH('sgch',`<rect x="98" y="183" width="62" height="22" rx="11" fill="${S.onCharge?'#20a63a':'#4a525c'}" stroke="#e9eef5" stroke-width="1.2"/><circle cx="${S.onCharge?148:110}" cy="194" r="8.5" fill="#f4f6f9"/>`+
     tomTxt('',S.onCharge?120:140,199,12.5,'#fff','middle',S.onCharge?'ON':'OFF'));
   tT('sgbp',S.bpMulti?'MULTIPLE':'SINGLE');}
+function updChg(){
+  const m=I2[S.ci2],kw=S.chgKw,v=m[0]==='kw'?kw:m[0]==='amp'?Math.abs(val('amp')):0;
+  tT('ci2a',m[1]);tT('ci2b',m[2]);tA('ci2a','y',m[2]?'70':'84');tH('ci2v',tomSeg(String(Math.round(v)),145,60,24,{a:'r',mw:40}));
+  tA('cpR','stroke-dasharray',(clamp(v/(m[0]==='kw'?2.3:m[0]==='amp'?35:57),0,1)*100).toFixed(1)+' 100');
+  tA('cpA','stroke-dasharray',(clamp(kw/2.15,0,1)*100).toFixed(1)+' 100');
+  tH('ckw',tomSeg(kw.toFixed(2),463,13,25,{a:'r'}));
+  tH('ceta',tomSeg(String(tomEta()),318,58,24,{a:'c'}));
+  tomNet('c');
+  const soc=S.soc,bh=Math.round(84*soc)/100,top=Math.round(211-bh),col=`hsl(${Math.round(clamp((soc-12)*1.55,0,120))},95%,52%)`;
+  tA('cbf','y',(211-bh).toFixed(1));tA('cbf','height',bh.toFixed(1));tA('cbf','fill',col);
+  // animazione di carica: una striscia sale dal livello alla cima, piu' veloce quanto piu' alta e' la potenza
+  tA('cbsw','visibility',S.chgOn&&top>128?'visible':'hidden');tA('cbsw','fill',col);
+  tA('cbsy','values',top+';127');tA('cbsh','values','0;'+(top-127));
+  const dur=clamp(3.4-1.25*kw,.8,3.2).toFixed(1)+'s';['cbsy','cbsh','cbso'].forEach(id=>tA(id,'dur',dur));
+  tH('ckwh',tomSeg(val('kwh').toFixed(1),99,237,25,{a:'r'})+tomUnit(105,236,'KWh'));
+  tH('csoc',tomSeg(String(Math.round(soc)),462,108,126,{r:.8,t:.24,s:.12,a:'r',sw:1.3,sk:-9,mw:280}));
+  const k1=C1[S.c1],k2=C2[S.c2];tHref('cb1i',CDAT[k1].ic);tHref('cb2i',CDAT[k2].ic);
+  tH('cb1v',tomSeg(cfmt(k1),CDAT[k1].u?278:288,272,26,{a:'r',mw:74})+(CDAT[k1].u?tomUnit(285,271,CDAT[k1].u):''));
+  tH('cb2v',tomSeg(cfmt(k2),432,272,26,{a:'r',mw:74}));}
 function tomRefresh(){const p=S.page;
+  if(S.disp!=='on')return;
+  if(p==='chg'){updChg();return;}
   if(p==='dash')updDash();else if(PAGES[p])updShared();else if(p==='binfo')updBinfo();else if(LISTS[p])updList();else if(p==='set')updSet();
   if(p!=='dash')updDash();}
 function tomGo(p){const ov=q=>!!LISTS[q]||q==='set';
@@ -4821,7 +4951,9 @@ function tomAct(a,z,long){const pg=S.page;
     case 'go':tomGo(z.dataset.p);return;
     case 'gear':tomGo('dash');return;
     case 'set':tomGo('set');return;
-    case 'exit':tomGo(S.back||'dash');return;
+    case 'exit':
+      if(S.car==='charge'&&!S.ign){if(S.onCharge)tomGo('chg');else tomBlank();tomCtlSync();return;}// "On charge" OFF: display spento in carica
+      tomGo(S.back==='chg'?'dash':S.back||'dash');return;
     case 'p4':if(long)S.p4={alarm:'error',error:'thist',thist:'alarm'}[S.p4];tomGo(S.p4);return;
     case 'swap':{const it=PAGES[pg].items,i=+z.dataset.i;[it[0],it[i]]=[it[i],it[0]];break;}
     case 'trip':
@@ -4830,10 +4962,12 @@ function tomAct(a,z,long){const pg=S.page;
       else{tomGo('trip');return;}
       break;
     case 'net':S.netBlink=S.t+2.4;break;
-    case 'i2':S.i2=(S.i2+1)%I2.length;break;
+    case 'i2':if(pg==='chg')S.ci2=(S.ci2+1)%I2.length;else S.i2=(S.i2+1)%I2.length;break;
     case 'clk':S.date=!S.date;break;
     case 'b1':S.b1=(S.b1+1)%B1.length;break;
     case 'b2':S.b2=(S.b2+1)%B2.length;break;
+    case 'c1':S.c1=(S.c1+1)%C1.length;break;
+    case 'c2':S.c2=(S.c2+1)%C2.length;break;
     case 'cells':S.cell=(S.cell+1)%3;break;
     case 'lhead':S.lpg=(S.lpg+1)%Math.max(1,Math.ceil(LISTS[pg].length/7));break;
     case 'lsel':{const r=LISTS[pg][S.lpg*7+(+z.dataset.i)];if(r)r.sel=!r.sel;break;}
@@ -4852,7 +4986,7 @@ let tomPress=null;
 function tomRelease(){if(!tomPress)return;const p=tomPress;tomPress=null;clearTimeout(p.timer);p.z.classList.remove('hold');
   const left=Math.max(0,110-(performance.now()-p.t0));setTimeout(()=>p.z.classList.remove('prs'),left);}
 lcd.addEventListener('pointerdown',e=>{
-  if(e.button>0)return;const z=e.target.closest('.hz');if(!z)return;e.preventDefault();
+  if(e.button>0||S.disp!=='on')return;const z=e.target.closest('.hz');if(!z)return;e.preventDefault();
   if(tomPress)tomRelease();
   try{lcd.setPointerCapture(e.pointerId);}catch(_){}
   z.classList.add('prs');const hold=+z.dataset.hold||0;tomPress={z,t0:performance.now(),id:e.pointerId,hold,done:false,timer:0};
@@ -4873,25 +5007,107 @@ function fitLcd(){
 new ResizeObserver(fitLcd).observe($('#lcdwrap'));addEventListener('resize',fitLcd);
 let simTimer=null;
 function simStep(dt){
-  S.t+=dt;const t=S.t;
-  const sp=clamp(24+18*Math.sin(t*.35)+7*Math.sin(t*1.1),0,48);
-  S.acc=(sp-S.speed)/3.6/Math.max(dt,.01);S.prev=S.speed;S.speed=sp;
-  S.pw=clamp(sp*.16+S.acc*3.2-1,-6,17);
-  S.soc=Math.max(5,S.soc-.012*dt);S.odo+=sp/3600*dt*20;
-  if(S.rec){const tr=tomTrip();tr.km+=sp/3600*dt*20;tr.kwh+=Math.max(0,S.pw)/3600*dt*20;tr.sec+=dt*20;}
+  S.t+=dt;const t=S.t,drv=S.ign&&S.car==='drive';
+  if(drv)S.tm+=dt;// tempo di marcia: in sosta la guida simulata si ferma e i valori si assestano
+  const tgt=drv?clamp(24+18*Math.sin(S.tm*.35)+7*Math.sin(S.tm*1.1),0,48):0,lim=16*dt;
+  const sp=S.ign?S.speed+clamp(tgt-S.speed,-lim,lim):0;
+  S.acc=S.ign?(sp-S.speed)/3.6/Math.max(dt,.01):0;S.prev=S.speed;S.speed=sp;
+  S.pw=S.ign&&(drv||sp>.3)?clamp(sp*.16+S.acc*3.2-1,-6,17):0;
+  if(drv)S.soc=Math.max(5,S.soc-.012*dt);S.odo+=sp/3600*dt*20;
+  if(S.rec&&S.ign){const tr=tomTrip();tr.km+=sp/3600*dt*20;tr.kwh+=Math.max(0,S.pw)/3600*dt*20;if(drv)tr.sec+=dt*20;}
+  // carica (quadro spento, spina inserita): potenza dal livello, si ferma allo SOC di stop; tempo accelerato x20 come i trip
+  if(S.car==='charge'&&!S.ign){const stop=S.chgStop<100?S.chgStop:100;S.chgOn=S.soc<stop-.05;
+    const kw=S.chgOn?LVL_KW[S.chgLvl]*.85*(S.soc>94?Math.max(.2,(100-S.soc)/6):1)+.015*Math.sin(t*1.7):0;
+    S.chgKw=kw;S.pw=-kw;S.soc=Math.min(stop,S.soc+kw*.93/S.battKwh*100/3600*dt*20);S.chgKwh+=kw*dt*20/3600;}
+  else{S.chgOn=false;S.chgKw=0;}
   if(S.netBlink&&t>S.netBlink){S.netBlink=0;S.wifi=1;S.mqtt=1;}
 }
+/* -- stato dell'auto e accensione/spegnimento del display -- */
+// all'accensione il ToM+ non ha animazione di avvio (disabilitata): il display si riaccende sulla pagina iniziale
+let tomSeq=[];
+const tomLater=(f,ms)=>{tomSeq.push(setTimeout(f,ms));};
+function tomSeqClear(){tomSeq.forEach(clearTimeout);tomSeq=[];if(tomLogoRaf){cancelAnimationFrame(tomLogoRaf);tomLogoRaf=0;}}
+const tomLy=(id,on)=>tE(id).classList.toggle('on',on);
+function tomCur(op,ms){const c=tE('tpcur');c.style.transitionDuration=(ms||0)+'ms';
+  if(op>0){c.classList.add('on');void c.offsetWidth;c.style.opacity=op;}
+  else{c.style.opacity=0;if(ms)tomLater(()=>c.classList.remove('on'),ms+30);else c.classList.remove('on');}}
+function tomOffLines(){const L=[];
+  if(S.lights)L.push('LIGHT BEAM ON');if(!S.hb)L.push('HANDBRAKE NOT ENGAGED');
+  if(S.err)L.push('SYSTEM ERRORS'+(ERRS.length?': '+ERRS.length:''));
+  if(S.chgStop<100||S.chgLvl)L.push('CHG STOP '+S.chgStop+'%'+(S.chgLvl?' - LVL '+S.chgLvl:''));
+  return L;}
+function tomShowPop(L){tomLy('tppop',true);
+  const m=tE('ovm'),w=m.getComputedTextLength?m.getComputedTextLength():0,f=w>50?clamp(POP.lw/w,.75,1.3):1;
+  // righe allineate in basso su quattro posizioni, passo e corpo misurati sulla foto
+  tH('ovl',`<g transform="translate(${POP.cx} 0) scale(${f.toFixed(3)} 1)">`+L.map((t,i)=>tomTxt('',0,(POP.y0+153.3-31.3*(L.length-1-i)).toFixed(1),24,'#ff9d33','middle',t).replace(TOMF,TOMP)).join('')+'</g>');}
+// animazione di chiusura: logo, l'arco si svuota, la Twizy esce piano a destra, scritta e bandiere scendono (circa 9.5 s, tempi presi dal video)
+let tomLogoRaf=0;
+function tomCloseAnim(done){const t0=performance.now(),n=LOGO.n,ease=(p,k)=>p<=0?0:p>=1?1:Math.pow(p,k||2);let last=-1;
+  tA('lgArc','visibility','visible');tA('lgCar','transform',null);tA('lgTxt','transform',null);tA('lgFlg','transform',null);
+  for(let i=0;i<n;i++)tE('lga'+i).setAttribute('fill','url(#tomLgO)');
+  tomLy('tplogo',true);tomLy('tppop',false);
+  const step=now=>{const t=(now-t0)/1000;
+    const on=Math.round(n*clamp(1-t/1.5,0,1));// 0-1.5 s: l'arco si svuota da destra verso sinistra
+    if(on!==last){for(let i=Math.min(on,last<0?n:last);i<Math.max(on,last<0?n:last);i++)tE('lga'+i).setAttribute('fill',i<on?'url(#tomLgO)':'url(#tomLgM)');last=on;}
+    if(t>1.7)tA('lgArc','visibility','hidden');
+    const c=ease((t-1.8)/5.2,1.4);if(c>0)tA('lgCar','transform',`translate(${(300*c).toFixed(1)} ${(-24*c).toFixed(1)})`);// 1.8-7 s: la Twizy se ne va verso destra
+    const x=ease((t-7.1)/1.4);if(x>0)tA('lgTxt','transform',`translate(0 ${(110*x).toFixed(1)})`);// poi scende la scritta
+    const g=ease((t-7.6)/1.7);if(g>0)tA('lgFlg','transform',`translate(0 ${(150*g).toFixed(1)})`);// e per ultime le bandiere
+    if(t<9.5){tomLogoRaf=requestAnimationFrame(step);return;}
+    tomLogoRaf=0;tomCur(1,0);tomLy('tplogo',false);done();};
+  tomLogoRaf=requestAnimationFrame(step);}
+// display spento senza avviso (spina staccata col quadro spento, oppure "On charge" su OFF)
+function tomBlank(){tomSeqClear();if(tomPress)tomRelease();S.disp='off';tomVer++;tomLy('tppop',false);tomLy('tplogo',false);tomCur(1,250);}
+function tomWake(p){tomSeqClear();if(tomPress)tomRelease();const was=S.disp;S.disp='on';tomVer++;
+  tomLy('tppop',false);tomLy('tplogo',false);tomGo(p);
+  if(was!=='on')tomCur(0,280);// il display si riaccende, senza animazione di avvio
+  tomCtlSync();}
+function tomIgnOff(){S.ign=false;S.speed=S.prev=S.acc=S.pw=0;tomSeqClear();if(tomPress)tomRelease();
+  const fin=()=>{S.disp='off';tomVer++;tomLy('tppop',false);tomCtlSync();
+    if(S.car==='charge'&&S.onCharge)tomLater(()=>tomWake('chg'),900);};// in carica il ToM+ si riaccende da solo sulla pagina di carica
+  if(S.disp==='off'){fin();return;}
+  S.disp='pop';tomVer++;tomCur(0,0);
+  const L=tomOffLines();
+  if(L.length){tomShowPop(L);tomLater(()=>tomCloseAnim(fin),4000);}else tomCloseAnim(fin);
+  tomCtlSync();}
+const tomStartPg=()=>S.startPg||'dash';
+function tomSetCar(c){if(c===S.car)return;const was=S.car;S.car=c;
+  if(c==='charge'){S.chgKwh=0;
+    if(S.ign)tomIgnOff();// la Twizy si carica solo a quadro spento
+    else if(S.disp==='off'&&S.onCharge){tomSeqClear();tomLater(()=>tomWake('chg'),700);}}
+  else if(was==='charge'){// spina staccata
+    if(S.disp!=='off'||tomSeq.length)tomBlank();
+    if(c==='drive'){S.ign=true;tomWake(tomStartPg());}}
+  else if(c==='drive'&&!S.ign){S.ign=true;tomWake(tomStartPg());}
+  tomCtlSync();}
+function tomSetIgn(on){if(on===S.ign)return;
+  if(on){S.ign=true;if(S.car==='charge')S.car='park';tomWake(tomStartPg());}// girando la chiave la carica si interrompe
+  else tomIgnOff();
+  tomCtlSync();}
+// comandi esterni (stato, quadro, luci, freno a mano): stessi pulsanti sul sito e nella demo, etichette a scelta
+let tomCtlEl=null;
+function tomCtl(el,L){if(!el)return;tomCtlEl=el;
+  const g=(k,lab,opts)=>`<div class="tcg" role="group" aria-label="${lab}"><span class="tcl">${lab}</span>`+opts.map(o=>`<button type="button" data-k="${k}" data-v="${o[0]}" aria-pressed="false">${o[1]}</button>`).join('')+'</div>';
+  el.innerHTML=g('car',L.car,[['drive',L.drive],['park',L.park],['charge',L.charge]])+g('ign',L.ign,[['1',L.on],['0',L.off]])+
+    g('lights',L.lights,[['1',L.on],['0',L.off]])+g('hb',L.hb,[['1',L.on],['0',L.off]]);
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+    if(k==='car')tomSetCar(v);else if(k==='ign')tomSetIgn(v==='1');else{S[k]=v==='1';tomCtlSync();}});
+  tomCtlSync();}
+function tomCtlSync(){if(!tomCtlEl)return;
+  tomCtlEl.querySelectorAll('button[data-k]').forEach(b=>{const k=b.dataset.k,v=S[k],on=k==='car'?v===b.dataset.v:(v?'1':'0')===b.dataset.v;
+    b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});}
 function devStart(){
   fillLinks($('#devL'),CFG.twizy.links);
-  tomGo('dash');requestAnimationFrame(fitLcd);
+  if(S.disp==='on')tomGo(S.car==='charge'?'chg':'dash');requestAnimationFrame(fitLcd);tomCtlSync();
   clearInterval(simTimer);simTimer=setInterval(()=>{simStep(.2);tomRefresh();},200);
 }
 function devStop(){clearInterval(simTimer);simTimer=null;}
 tomGo('dash');
+tomCtl($('#devC'),{car:'Twizy',drive:'Guida',park:'Sosta',charge:'In carica',ign:'Quadro',lights:'Luci',hb:'Freno a mano',on:'ON',off:'OFF'});
 
 /* -- schermo 3D sul cruscotto: rasterizza l'SVG della dashboard (stesso disegno e stesse icone) -- */
 const TOM_SCR={img:null,busy:false,ver:-1,at:-9,hov:null,lt:0,dirty:true,data:{},ready:false};
-(function(){const need=['Street0Ok_v2.png','Tray_Mqtt.png','Tray_MqttOff.png','Tray_WiFi.png','Tray_WiFiOff.png'].concat(B1.map(k=>DATA[k].ic),B2.map(k=>DATA[k].ic));
+(function(){const need=['Street0Ok_v2.png','Tray_Mqtt.png','Tray_MqttOff.png','Tray_WiFi.png','Tray_WiFiOff.png'].concat(B1.map(k=>DATA[k].ic),B2.map(k=>DATA[k].ic),C1.map(k=>CDAT[k].ic),C2.map(k=>CDAT[k].ic),['3Dots.PNG']);
   let n=need.length;const fin=()=>{if(--n===0)TOM_SCR.ready=true;};
   need.forEach(f=>fetch(ICON(f)).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b);}))
     .then(u=>{TOM_SCR.data[f]=u;}).catch(()=>{}).finally(fin));})();
