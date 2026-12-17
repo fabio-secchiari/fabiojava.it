@@ -4734,18 +4734,58 @@ function cfmt(k){switch(k){
   case 'btemp':return val('btemp').toFixed(1);case 'cdeg':return String(Math.round(23+S.chgKw*6));case 'soh':return S.soh+'%';}return '';}
 // lettere dell'unita' impilate (K / W / h) accanto alle cifre, come sul display
 const tomUnit=(x,y,u)=>u.split('').map((c,i)=>tomTxt('',x,y+8.5+i*8.5,9.5,'#eef3f9','middle',c)).join('');
+/* -- cifre grandi dello SOC sulla pagina di carica (foto charging_page.jpg): tratti spessi a pezzi sfaccettati,
+   giunzioni a filo sottile, angoli esterni arrotondati, punte smussate alle estremita' libere -- */
+// tratti per cifra su una griglia 0/1 (x) e 0/0.5/1 (y); f = estremita' libera, a = innestata su un altro tratto
+const BIGD={0:[['00','10','12','02','00c']],1:[['10f','12f']],2:[['00f','10','11','01','02','12f']],3:[['00f','10','12','02f'],['01f','11a']],
+  4:[['00f','01','11a'],['10f','12f']],5:[['10f','00','01','11','12','02f']],6:[['10f','00','02','12','11','01a']],7:[['00f','10','12f']],
+  8:[['00','10','12','02','00c'],['01a','11a']],9:[['11a','01','00','10','12','02f']]};
+function tomBig(str,xr,y,H,mw){const W=H*.9,T=H*.23,G=H*.065;
+  let n=String(str).length,tot=n*W+(n-1)*G,k=mw&&tot>mw?mw/tot:1;
+  const w=W*k,h=H*k,t=T*k,g=G*k,x0=xr-(n*w+(n-1)*g),y0=y+(H-h)/2;
+  let lo='',fa='',se='';const f=v=>v.toFixed(1);
+  String(str).split('').forEach((ch,ci)=>{const D=BIGD[ch];if(!D)return;const bx=x0+ci*(w+g);
+    const P=c=>[bx+t/2+(+c[0])*(w-t),y0+t/2+(+c[1])*(h-t)/2];
+    D.forEach(st=>{const pts=st.map(P),closed=st[st.length-1].endsWith('c');
+      // estremita': libere con punta smussata, innestate allungate dentro il tratto vicino
+      const end=(i,j)=>{const a=pts[i],b=pts[j],dx=Math.sign(a[0]-b[0]),dy=Math.sign(a[1]-b[1]),fl=st[i].endsWith('f');
+        if(st[i].endsWith('a')){a[0]+=dx*t/2;a[1]+=dy*t/2;return '';}
+        if(!fl)return '';const e=[a[0]+dx*t/2,a[1]+dy*t/2],px=-dy,py=dx,q=t/2;
+        a[0]+=dx*t*.1;a[1]+=dy*t*.1;// la punta parte dal bordo del pezzo
+        se+=`M${f(a[0]+px*q)} ${f(a[1]+py*q)}L${f(a[0]-px*q)} ${f(a[1]-py*q)}`;
+        return `M${f(a[0]+px*q)} ${f(a[1]+py*q)}C${f(e[0]+px*q*.7)} ${f(e[1]+py*q*.7)} ${f(e[0]+dx*t*.22+px*q*.3)} ${f(e[1]+dy*t*.22+py*q*.3)} ${f(e[0]+dx*t*.24)} ${f(e[1]+dy*t*.24)}C${f(e[0]+dx*t*.22-px*q*.3)} ${f(e[1]+dy*t*.22-py*q*.3)} ${f(e[0]-px*q*.7)} ${f(e[1]-py*q*.7)} ${f(a[0]-px*q)} ${f(a[1]-py*q)}Z`;};
+      let tips='';if(!closed){tips+=end(0,1);tips+=end(pts.length-1,pts.length-2);}
+      const d='M'+pts.map(p=>f(p[0])+' '+f(p[1])).join('L')+(closed?'Z':'');
+      lo+=`<path d="${d}" stroke-width="${f(t+1.8)}"/>`+(tips?`<path d="${tips}" stroke-width="1.8" fill="#6f7a87"/>`:'');
+      fa+=`<path d="${d}" stroke-width="${f(t)}"/>`+(tips?`<path d="${tips}" fill="url(#tomBgT)" stroke="none"/>`:'');
+      // pezzi d'angolo: due giunzioni perpendicolari e lo spigolo diagonale; giunzione sui tratti innestati
+      const m=pts.length-(closed?1:0);
+      for(let i=0;i<m;i++){const c=pts[i],pr=pts[i-1]||(closed?pts[m-1]:null),nx=pts[i+1]||(closed?pts[0]:null);
+        if(!pr||!nx){if(st[i].endsWith('a')){const o=nx||pr,dx=Math.sign(o[0]-c[0]),dy=Math.sign(o[1]-c[1]),bx2=c[0]+dx*t,by2=c[1]+dy*t;
+            se+=`M${f(bx2-dy*t/2)} ${f(by2-dx*t/2)}L${f(bx2+dy*t/2)} ${f(by2+dx*t/2)}`;}continue;}
+        const u1=[Math.sign(pr[0]-c[0]),Math.sign(pr[1]-c[1])],u2=[Math.sign(nx[0]-c[0]),Math.sign(nx[1]-c[1])];
+        if(u1[0]===-u2[0]&&u1[1]===-u2[1])continue;// nessun angolo
+        [u1,u2].forEach(u=>{const sx=c[0]+u[0]*t/2,sy=c[1]+u[1]*t/2;se+=`M${f(sx-u[1]*t/2)} ${f(sy-u[0]*t/2)}L${f(sx+u[1]*t/2)} ${f(sy+u[0]*t/2)}`;});
+        const ix=c[0]+(u1[0]+u2[0])*t/2,iy=c[1]+(u1[1]+u2[1])*t/2,ox=c[0]-(u1[0]+u2[0])*t*.32,oy=c[1]-(u1[1]+u2[1])*t*.32;
+        se+=`M${f(ix)} ${f(iy)}L${f(ox)} ${f(oy)}`;}});});
+  return `<g transform="translate(${f(xr)} 0) skewX(-3) translate(${f(-xr)} 0)" fill="none" stroke-linejoin="round">`+
+    `<g stroke="#6f7a87">${lo}</g><g stroke="url(#tomBgB)">${fa}</g>`+
+    `<path d="${se}" stroke="#a3acb7" stroke-width=".75" stroke-linecap="round"/></g>`;}
 function tomChgSVG(){
   let s=tomImg('','3Dots.PNG',24,23,26,40)+tomTubeSVG('c','tomPwC');
   s+=tomTxt('ci2a',99,70,12.5,'#eef3f9','middle','N')+tomTxt('ci2b',99,86,12.5,'#eef3f9','middle','M')+'<g id="ci2v"></g>';
   // kW di carica e spina con fulmine verde
-  s+='<g id="ckw"></g><g transform="translate(394 44)"><path d="M0 8.5H30" stroke="url(#tomMV)" stroke-width="3.2" stroke-linecap="round"/>'+
-    '<path d="M28 5.5L33 2H55V15H33L28 11.5Z" fill="url(#tomMH)" stroke="#5d6a78" stroke-width=".6" stroke-linejoin="round"/>'+
-    '<path d="M55 4.5H72M55 12.5H72" stroke="url(#tomMV)" stroke-width="2.6" stroke-linecap="round"/>'+
-    '<path d="M45.5 3.5L39 9.2L42.6 9.2L40.4 13.6L47 7.6L43.4 7.6Z" fill="#7fe236" stroke="#2e8f12" stroke-width=".4" stroke-linejoin="round"/></g>';
+  // spina come nella foto: cavo sottile orizzontale, ghiera, corpo che si allarga verso i due spinotti, fulmine verde
+  s+='<g id="ckw"></g><g transform="translate(392 45)"><path d="M1 8.5H31" stroke="#5f6b79" stroke-width="4.2" stroke-linecap="round"/><path d="M1 8.5H31" stroke="#c3ccd8" stroke-width="2.6" stroke-linecap="round"/>'+
+    '<path d="M30.5 5.2h2.2v6.6h-2.2zM33.6 4.6h2.2v7.8h-2.2z" fill="#aeb8c5" stroke="#5f6b79" stroke-width=".5"/>'+
+    '<path d="M36.5 4.5L44 1H58V16H44L36.5 12.5Z" fill="url(#tomPlg)" stroke="#5f6b79" stroke-width=".7" stroke-linejoin="round"/>'+
+    '<path d="M58 4.6H73M58 12.4H73" stroke="#5f6b79" stroke-width="3.8" stroke-linecap="round"/><path d="M58 4.6H73M58 12.4H73" stroke="#d3dbe5" stroke-width="2.3" stroke-linecap="round"/>'+
+    '<path d="M51.5 3.2L44.6 9.3L48.4 9.3L45.8 14L53 7.6L49.2 7.6Z" fill="#8cf03a" stroke="#3a9a16" stroke-width=".5" stroke-linejoin="round"/>'+
+    '<defs><linearGradient id="tomPlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef4"/><stop offset=".55" stop-color="#b9c4d1"/><stop offset="1" stop-color="#8794a3"/></linearGradient></defs></g>';
   // icona Twizy e destinazione, linea, ETA (minuti) e icone di rete
   s+=tomImg('cst','Street0Ok_v2.png',199,52,52,35)+'<rect x="250.5" y="83" width="188.5" height="2.8" rx="1.4" fill="url(#tomLn)"/><g id="ceta"></g>'+
     tomImg('cmq','Tray_MqttOff.png',376,63,31,21)+tomImg('cwf','Tray_WiFi.png',410,63,26,21);
-  s+=tomBattSVG('c',1)+'<g id="ckwh"></g><g id="csoc"></g>';
+  s+=tomBattSVG('c',1)+'<g id="ckwh"></g><g id="csoc"></g>'+'<defs><linearGradient id="tomBgB" gradientUnits="userSpaceOnUse" x1="0" y1="108" x2="0" y2="234"><stop offset="0" stop-color="#d2d8df"/><stop offset="1" stop-color="#bcc4cd"/></linearGradient><linearGradient id="tomBgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe4ea"/><stop offset="1" stop-color="#c3cad3"/></linearGradient></defs>';
   s+=tomImg('cb1i','ChargedKwh.png',161,268,48,35)+'<g id="cb1v"></g>'+tomImg('cb2i','Battery3_deg.jpg',305,267,48,36)+'<g id="cb2v"></g>';
   return s;}
 /* -- avviso allo spegnimento (manuale 4.x "Warning messages at power-off", foto pop-up_finale.png):
@@ -4933,7 +4973,7 @@ function updChg(){
   tA('cbsy','values',top+';127');tA('cbsh','values','0;'+(top-127));
   const dur=clamp(3.4-1.25*kw,.8,3.2).toFixed(1)+'s';['cbsy','cbsh','cbso'].forEach(id=>tA(id,'dur',dur));
   tH('ckwh',tomSeg(val('kwh').toFixed(1),99,237,25,{a:'r'})+tomUnit(105,236,'KWh'));
-  tH('csoc',tomSeg(String(Math.round(soc)),462,108,126,{r:.8,t:.24,s:.12,a:'r',sw:1.3,sk:-9,mw:280}));
+  tH('csoc',tomBig(Math.round(soc),462,108,126,300));
   const k1=C1[S.c1],k2=C2[S.c2];tHref('cb1i',CDAT[k1].ic);tHref('cb2i',CDAT[k2].ic);
   tH('cb1v',tomSeg(cfmt(k1),CDAT[k1].u?278:288,272,26,{a:'r',mw:74})+(CDAT[k1].u?tomUnit(285,271,CDAT[k1].u):''));
   tH('cb2v',tomSeg(cfmt(k2),432,272,26,{a:'r',mw:74}));}
