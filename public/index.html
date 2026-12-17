@@ -5156,8 +5156,7 @@ function tomWake(p){tomSeqClear();if(tomPress)tomRelease();const was=S.disp;S.di
   if(was!=='on')tomCur(0,280);// il display si riaccende, senza animazione di avvio
   tomCtlSync();}
 function tomIgnOff(){S.ign=false;S.speed=S.prev=S.acc=S.pw=0;tomSeqClear();if(tomPress)tomRelease();
-  const fin=()=>{S.disp='off';tomVer++;tomLy('tppop',false);tomCtlSync();
-    if(S.car==='charge'&&S.onCharge)tomLater(()=>tomWake('chg'),900);};// in carica il ToM+ si riaccende da solo sulla pagina di carica
+  const fin=()=>{S.disp='off';tomVer++;tomLy('tppop',false);tomCtlSync();};
   if(S.disp==='off'){fin();return;}
   S.disp='pop';tomVer++;tomCur(0,0);
   const L=tomOffLines();
@@ -5165,9 +5164,8 @@ function tomIgnOff(){S.ign=false;S.speed=S.prev=S.acc=S.pw=0;tomSeqClear();if(to
   tomCtlSync();}
 const tomStartPg=()=>S.startPg||'dash';
 function tomSetCar(c){if(c===S.car)return;const was=S.car;S.car=c;
-  if(c==='charge'){S.chgKwh=0;
-    if(S.ign)tomIgnOff();// la Twizy si carica solo a quadro spento
-    else if(S.disp==='off'&&S.onCharge){tomSeqClear();tomLater(()=>tomWake('chg'),700);}}
+  if(c==='charge'){S.chgKwh=0;S.ign=false;S.speed=S.prev=S.acc=S.pw=0;simStep(0);// la Twizy si carica solo a quadro spento
+    if(S.onCharge)tomWake('chg');else tomBlank();}// subito la pagina di carica, senza avviso ne' animazione di chiusura
   else if(was==='charge'){// spina staccata
     if(S.disp!=='off'||tomSeq.length)tomBlank();
     if(c==='drive'){S.ign=true;tomWake(tomStartPg());}}
