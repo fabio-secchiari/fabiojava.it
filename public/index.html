@@ -154,6 +154,11 @@ a.btn:hover,button.btn:hover{border-color:var(--accent)}
   .hud .exit{top:64px}
   .frame{border-width:6px;border-radius:14px}
 }
+.web{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;pointer-events:none;transition:opacity .3s;background:rgba(3,5,8,.62)}
+.web.on{opacity:1;pointer-events:auto}
+.wframe{width:min(1160px,100%);height:min(880px,100%);background:#07090c;border:10px solid #101418;border-radius:22px;box-shadow:0 0 0 2px #2b333d,0 30px 80px rgba(0,0,0,.7);display:flex;flex-direction:column;overflow:hidden}
+.wframe iframe{flex:1;width:100%;border:0;background:#fafafa}
+@media (max-width:720px){.web{padding:6px}.wframe{border-width:6px;border-radius:14px}.wframe .dbar .sim{display:none}.wframe .dbar #webX{margin-left:auto}}
 .nogl{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:var(--ink);text-align:center}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
 </style>
@@ -199,9 +204,16 @@ a.btn:hover,button.btn:hover{border-color:var(--accent)}
 
 <div class="dev" id="dev" role="dialog" aria-modal="true" aria-label="TwizOMeter, demo simulata">
   <div class="frame">
-    <div class="dbar"><b>ToM+</b><span class="sim">demo con dati simulati · tocca e tieni premuto come sul vero display</span><button class="ghost" id="devX" type="button">Chiudi</button></div>
+    <div class="dbar"><b>ToM+</b><span class="sim">demo con dati simulati · tocca e tieni premuto come sul vero display</span><button class="ghost" id="devWeb" type="button">Web server</button><button class="ghost" id="devX" type="button">Chiudi</button></div>
     <div class="lcdwrap" id="lcdwrap"><div class="lcdbox" id="lcdbox"><div class="lcd" id="lcd"></div></div></div>
     <div class="dlinks" id="devL"></div>
+  </div>
+</div>
+
+<div class="web" id="web" role="dialog" aria-modal="true" aria-label="Web server del TwizOMeter, demo simulata">
+  <div class="wframe">
+    <div class="dbar"><b>ToM+ web server</b><span class="sim">demo con dati simulati · sul vero ToM+ si apre dal telefono, all'indirizzo 192.188.1.188</span><button class="ghost" id="webX" type="button">Chiudi</button></div>
+    <iframe id="webF" title="Web server del TwizOMeter, demo simulata"></iframe>
   </div>
 </div>
 
@@ -4487,10 +4499,16 @@ function openPanel(id){
 }
 function closePanel(){if(!panelOpen)return;$('#panel').classList.remove('on');panelOpen=false;$('#cap').classList.remove('off');}
 $('#pX').onclick=closePanel;$('#panel').addEventListener('click',e=>{if(e.target.id==='panel')closePanel();});
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(mode==='dev')closeDevice();else if(panelOpen)closePanel();else if(mode==='car')exitCar();});
+let webOpen=false;
+function openWeb(){const f=$('#webF');if(!f.getAttribute('src'))f.src='demos/tom-webserver.html';$('#web').classList.add('on');webOpen=true;$('#webX').focus();}
+function closeWeb(){if(!webOpen)return;$('#web').classList.remove('on');webOpen=false;}
+$('#webX').onclick=closeWeb;$('#web').addEventListener('click',e=>{if(e.target.id==='web')closeWeb();});
+$('#devWeb').onclick=openWeb;
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(webOpen)closeWeb();else if(mode==='dev')closeDevice();else if(panelOpen)closePanel();else if(mode==='car')exitCar();});
 
 (function(){const l=$('#hudL');
   const tom=document.createElement('button');tom.type='button';tom.className='btn';tom.innerHTML='<span>TwizOMeter (ToM+)<br><small>prova la demo</small></span><small>▶</small>';tom.onclick=openDevice;l.appendChild(tom);
+  const web=document.createElement('button');web.type='button';web.className='btn';web.innerHTML='<span>Web server del ToM+<br><small>prova l\'interfaccia web</small></span><small>▶</small>';web.onclick=openWeb;l.appendChild(web);
   CFG.twizy.projects.filter(p=>p.id!=='tom').forEach(p=>l.appendChild(linkEl({label:p.name+(p.desc?'<br><small>'+p.desc+'</small>':''),url:p.url})));})();
 
 /* ====== TwizOMeter: display ToM+ ricostruito dal manuale (480x320) ====== */

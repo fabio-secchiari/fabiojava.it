@@ -16,6 +16,7 @@ Non c'è niente da compilare.
 | `public/assets/twizy.glb` | il modello 3D della Twizy |
 | `public/assets/demo/` | gli screenshot delle demo nei pannelli |
 | `public/icons/` | le icone originali del ToM+ |
+| `public/demos/tom-webserver.html` | la demo del web server del ToM+, in un unico file (si apre dall'abitacolo della Twizy) |
 | `public/_headers` | header di cache e di sicurezza per Cloudflare Pages |
 | `blender/twizy.py` | lo script Blender che genera `twizy.glb` |
 | `tools/glb-to-js.sh` | crea `twizy-glb.js` solo per host che non servono i file `.glb` (su Cloudflare non serve) |
