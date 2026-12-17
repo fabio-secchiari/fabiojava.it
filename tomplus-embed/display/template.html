@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToM+ display – live demo</title>
+<style>html,body{margin:0;padding:0;background:transparent}body{padding:12px 8px}</style>
+</head>
+<body>
+<!-- TOM-DISPLAY-DEMO START -->
+<div id="tomd-demo">
+  <div class="tomd-dev">
+    <div class="tomd-bar"><b>ToM+</b><span class="tomd-sim">live demo &middot; simulated data</span><span class="tomd-led" aria-hidden="true"></span></div>
+    <div class="tomd-wrap" id="tomd-wrap"><div class="tomd-box" id="tomd-box"><div class="lcd" id="tomd-lcd"></div></div></div>
+  </div>
+  <div class="tomd-ctl" id="tomd-ctl" role="toolbar" aria-label="Car state"></div>
+  <div class="tomd-nav" id="tomd-nav" role="toolbar" aria-label="Jump to a page"></div>
+  <p class="tomd-help">Touch the display like the real one: tap values, icons and the page bar at the bottom. Some areas react to a long press (e.g. the trip icon, 3&nbsp;s). Use the car controls to park, plug in (with the ignition off) or switch the ignition off and see the power-off warning. Driving and charging data are simulated.</p>
+</div>
+<style>
+#tomd-demo,#tomd-demo *:not(svg *){box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;line-height:inherit;letter-spacing:normal;text-transform:none;text-shadow:none;float:none}
+#tomd-demo{display:block;width:100%;max-width:980px;margin:0 auto;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1b2023;text-align:left}
+#tomd-demo .tomd-dev{background:#07090c;border:10px solid #101418;border-radius:22px;box-shadow:0 0 0 2px #2b333d,0 18px 50px rgba(0,0,0,.28);overflow:hidden}
+#tomd-demo .tomd-bar{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid #1b242e;color:#eef2f6;font-size:13px}
+#tomd-demo .tomd-bar b{font-weight:700;font-size:15px;letter-spacing:.02em}
+#tomd-demo .tomd-sim{flex:1;color:#9aa5b4;font:12px/1.3 ui-monospace,Menlo,Consolas,monospace}
+#tomd-demo .tomd-led{width:9px;height:9px;border-radius:50%;background:#22c3b3;animation:tomdPulse 1.4s infinite}
+@keyframes tomdPulse{50%{opacity:.25}}
+#tomd-demo .tomd-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/2;padding:10px;overflow:hidden}
+#tomd-demo .tomd-box{position:relative;width:480px;height:320px;flex:none;transform-origin:center center}
+#tomd-demo .tomd-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:12px 0 0}
+#tomd-demo .tomd-ctl .tcg{display:flex;align-items:center;gap:4px}
+#tomd-demo .tomd-ctl .tcl{color:#5b6670;font-size:12.5px;margin-right:3px}
+#tomd-demo .tomd-ctl button{appearance:none;-webkit-appearance:none;cursor:pointer;background:#fff;color:#1b2023;border:1px solid #c9d1d9;border-radius:7px;padding:5px 10px;font-size:13px;line-height:1.2;white-space:nowrap}
+#tomd-demo .tomd-ctl button:hover{background:#eef1f4}
+#tomd-demo .tomd-ctl button.on{background:#f5b642;border-color:#d99a22;color:#1b2023;font-weight:600}
+#tomd-demo .tomd-ctl button:focus-visible{outline:2px solid #10263a;outline-offset:2px}
+#tomd-demo .tomd-nav button:disabled{opacity:.4;cursor:default;background:#eef1f4}
+#tomd-demo .tomd-nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+#tomd-demo .tomd-nav button{appearance:none;-webkit-appearance:none;cursor:pointer;background:#eef1f4;color:#1b2023;border:1px solid #d5dbe1;border-radius:999px;padding:6px 12px;font-size:13px;line-height:1.2;white-space:nowrap}
+#tomd-demo .tomd-nav button:hover{background:#e2e7ec}
+#tomd-demo .tomd-nav button.on{background:#10263a;border-color:#10263a;color:#fff}
+#tomd-demo .tomd-nav button:focus-visible{outline:2px solid #f5b642;outline-offset:2px}
+#tomd-demo .tomd-help{margin:10px 2px 0;color:#5b6670;font-size:13px}
+@media (max-width:560px){#tomd-demo .tomd-dev{border-width:6px;border-radius:14px}#tomd-demo .tomd-wrap{padding:4px}#tomd-demo .tomd-bar{padding:6px 10px}}
+/*LCD_CSS*/
+@media (prefers-reduced-motion:reduce){#tomd-demo *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+if(window.__tomdDemo)return;window.__tomdDemo=1;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/*ICONS*/
+/*SIM_JS*/
+// tooltips for mouse users: the same text as the touch zones' labels
+document.querySelectorAll('#tomd-lcd .hz').forEach(z=>{z.title=z.getAttribute('aria-label')||'';});
+// quick navigation under the display
+const NAV=[['dash','Dashboard'],['bat','Battery'],['mot','Motor'],['binfo','Battery info'],['trip','Trip'],['gyro','Gyroscope'],['alarm','Alarm log'],['error','Error log'],['thist','Trip history'],['set','Settings']];
+const nav=document.getElementById('tomd-nav');
+// with the display off (or on the charging page, which only leads to the settings) the shortcuts are disabled
+const navOk=p=>S.disp==='on'&&(S.car!=='charge'||S.ign||p==='set');
+NAV.forEach(([p,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.p=p;b.addEventListener('click',()=>{if(!navOk(p))return;if(p==='alarm'||p==='error'||p==='thist')S.p4=p;tomGo(p);syncNav();});nav.appendChild(b);});
+tomCtl(document.getElementById('tomd-ctl'),{car:'Car',drive:'Drive',park:'Park',charge:'Charge',ign:'Ignition',lights:'Lights',hb:'Handbrake',on:'ON',off:'OFF'});
+let navAt='';
+function syncNav(){const k=S.page+S.disp+S.car+S.ign;if(navAt===k)return;navAt=k;nav.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',S.disp==='on'&&b.dataset.p===S.page);b.disabled=!navOk(b.dataset.p);});}
+// simulation only while the demo is visible on screen
+let visible=true,timer=null;
+function run(){const on=visible&&document.visibilityState!=='hidden';
+  if(on&&!timer)timer=setInterval(()=>{simStep(.2);tomRefresh();syncNav();},200);
+  if(!on&&timer){clearInterval(timer);timer=null;}}
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{visible=es[es.length-1].isIntersecting;run();}).observe(document.getElementById('tomd-demo'));
+document.addEventListener('visibilitychange',run);
+syncNav();fitLcd();run();
+})();
+</script>
+<!-- TOM-DISPLAY-DEMO END -->
+</body>
+</html>

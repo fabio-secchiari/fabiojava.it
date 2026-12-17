@@ -4,3 +4,5 @@ Thumbs.db
 __pycache__/
 .wrangler/
 node_modules/
+tomplus-embed/consegna/*.zip
+__pycache__/

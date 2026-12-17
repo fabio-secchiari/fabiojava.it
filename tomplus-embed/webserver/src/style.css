@@ -1,0 +1,114 @@
+#tomws-demo,#tomws-demo *,#tomws-demo *::before,#tomws-demo *::after{all:revert;box-sizing:border-box}
+#tomws-demo{position:relative;display:block;width:auto;max-width:1100px;margin:16px auto;padding:0;border:1px solid #c4c7cc;border-radius:10px;overflow:hidden;background:#fff;color:#000;font-family:"Noto Serif","Droid Serif","DejaVu Serif",Georgia,Cambria,"Times New Roman",serif;font-size:16px;font-weight:400;font-style:normal;line-height:1.3;text-align:left;letter-spacing:normal;text-transform:none;box-shadow:0 4px 18px rgba(0,0,0,.13);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#tomws-demo .tomws-sans,#tomws-demo button,#tomws-demo input,#tomws-demo select,#tomws-demo textarea{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Open Sans","Helvetica Neue",Arial,sans-serif}
+#tomws-demo .tomws-bar{display:flex;align-items:center;gap:6px;height:44px;margin:0;padding:6px 8px;background:#e8eaed;border-bottom:1px solid #cdd0d4;font-size:13px;line-height:1}
+#tomws-demo .tomws-bb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;height:30px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#333;font-size:17px;line-height:1;cursor:pointer}
+#tomws-demo .tomws-bb:hover{background:#d5d8dc}
+#tomws-demo .tomws-bb:disabled{opacity:.35;cursor:default;background:transparent}
+#tomws-demo .tomws-url{display:flex;align-items:center;flex:1 1 auto;min-width:0;height:30px;margin:0;padding:0 12px;border-radius:16px;background:#fff;color:#202124;font-size:14px;white-space:nowrap;overflow:hidden}
+#tomws-demo .tomws-url-i{flex:0 0 auto;margin-right:8px;color:#5f6368;font-size:12px}
+#tomws-demo .tomws-url-p{color:#80868b}
+#tomws-demo .tomws-url-t{overflow:hidden;text-overflow:ellipsis}
+#tomws-demo .tomws-badge{flex:0 0 auto;padding:5px 9px;border-radius:12px;background:#ff8a08;color:#000;font-size:11px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+#tomws-demo .tomws-vp{position:relative;display:block;height:640px;margin:0;padding:8px 12px 28px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;transition:opacity .12s}
+#tomws-demo .tomws-vp.tomws-fade{opacity:0}
+#tomws-demo .tomws-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:36px;margin:0;padding:6px 10px;background:#f3f4f6;border-top:1px solid #dcdfe3;color:#444;font-size:12px;line-height:1.3}
+#tomws-demo .tomws-foot b{font-weight:700;color:#222}
+#tomws-demo .tomws-foot label{display:inline-flex;align-items:center;gap:6px}
+#tomws-demo .tomws-link{padding:2px 4px;border:0;background:transparent;color:#1a5fb4;font-size:12px;text-decoration:underline;cursor:pointer}
+#tomws-demo .tomws-title{margin:4px 0 8px;color:#f00;font-size:46px;font-weight:700;line-height:1.12;text-align:center}
+#tomws-demo .tomws-hr{display:block;width:62%;height:0;margin:8px auto;border:0;border-top:1px solid #6f6f6f;background:none}
+#tomws-demo .tomws-sub{margin:4px 0;font-size:30px;font-weight:700;line-height:1.25;text-align:center}
+#tomws-demo .tomws-sec{margin-top:26px}
+#tomws-demo .tomws-menu{display:flex;flex-direction:column;align-items:center;padding:14px 0 8px}
+#tomws-demo .tomws-nav{display:block;width:200px;height:54px;margin:0 auto 10px;padding:0 6px;border:1.5px solid #4caf50;border-radius:10px;background:#fff;color:#000;font-size:15px;line-height:1.2;text-align:center;cursor:pointer;transition:background .15s}
+#tomws-demo .tomws-nav.tomws-blue{border-color:#008cba}
+#tomws-demo .tomws-nav:hover{background:#f2f8f2}
+#tomws-demo .tomws-nav.tomws-blue:hover{background:#eef7fb}
+#tomws-demo .tomws-homewrap{padding:22px 0 6px}
+#tomws-demo .tomws-tw{display:block;max-width:100%;margin:0;padding:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#tomws-demo .tomws-t{margin:24px auto 0;border:2px solid #000;border-collapse:collapse;border-spacing:0;background:#fff;color:#000;font-size:15px;line-height:1.3}
+#tomws-demo .tomws-t td,#tomws-demo .tomws-t th{margin:0;padding:7px 8px;border:1px solid #222;background:transparent;color:#000;text-align:center;vertical-align:middle;font-weight:400}
+#tomws-demo .tomws-t th{font-weight:700}
+#tomws-demo .tomws-t .tomws-h{background:#ff8a08;font-weight:700;text-transform:none}
+#tomws-demo .tomws-t .tomws-warnc{background:#ffc888;font-size:13px;line-height:1.35}
+#tomws-demo .tomws-t .tomws-l{text-align:left}
+#tomws-demo .tomws-t .tomws-r{text-align:right}
+#tomws-demo .tomws-t .tomws-nw{white-space:nowrap}
+#tomws-demo .tomws-t .tomws-big{font-size:17px}
+#tomws-demo .tomws-grid2{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px}
+#tomws-demo .tomws-grid2 .tomws-t{margin-left:0;margin-right:0}
+#tomws-demo .tomws-mon{width:380px}
+#tomws-demo .tomws-mon td:first-child{width:64%}
+#tomws-demo .tomws-in{display:inline-block;width:170px;height:26px;margin:0;padding:2px 5px;border:1px solid #8f8f9d;border-radius:3px;background:#fff;color:#000;font-size:13px;line-height:20px;vertical-align:middle;box-shadow:none}
+#tomws-demo .tomws-in:focus,#tomws-demo .tomws-sel:focus{outline:2px solid #2b7bd8;outline-offset:0}
+#tomws-demo .tomws-in.tomws-s{width:66px}
+#tomws-demo .tomws-in.tomws-xs{width:38px;padding:2px 3px;text-align:center}
+#tomws-demo .tomws-in.tomws-m{width:120px}
+#tomws-demo .tomws-in.tomws-lg{width:190px}
+#tomws-demo .tomws-sel{display:inline-block;width:auto;height:26px;margin:0;padding:1px 4px;border:1px solid #8f8f9d;border-radius:4px;background:#e9e9ed;color:#000;font-size:13px;vertical-align:middle}
+#tomws-demo .tomws-btn{display:inline-block;width:auto;height:auto;margin:0;padding:3px 8px;border:1px solid #8f8f9d;border-radius:4px;background:#e9e9ed;color:#000;font-size:13px;font-weight:400;line-height:1.3;text-align:center;text-transform:none;vertical-align:middle;cursor:pointer;box-shadow:none}
+#tomws-demo .tomws-btn:hover{background:#d0d0d7}
+#tomws-demo .tomws-btn:disabled{opacity:.5;cursor:default}
+#tomws-demo .tomws-btn.tomws-b{font-weight:700}
+#tomws-demo input[type=checkbox],#tomws-demo input[type=radio]{display:inline-block;width:14px;height:14px;margin:0 6px;padding:0;vertical-align:middle;accent-color:#2196f3;cursor:pointer;-webkit-appearance:auto;appearance:auto}
+#tomws-demo input[type=color]{display:inline-block;width:70px;height:34px;margin:0 0 0 8px;padding:2px;border:1px solid #8f8f9d;border-radius:4px;background:#e9e9ed;vertical-align:middle;cursor:pointer}
+#tomws-demo textarea.tomws-ta{display:block;width:92%;height:64px;margin:4px auto 2px;padding:2px 4px;border:1px solid #999;background:#fff;color:#000;font-family:ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:12px;line-height:1.5;resize:vertical}
+#tomws-demo .tomws-rl{display:block;margin:0;padding:1px 0;white-space:nowrap;cursor:pointer}
+#tomws-demo .tomws-rl input{margin-left:2px;margin-right:12px}
+#tomws-demo .tomws-ot{margin:2px 0 0 2px}
+#tomws-demo .tomws-line{display:block;margin:4px 0}
+#tomws-demo .tomws-sm{font-size:13px}
+#tomws-demo .tomws-inner{margin:4px auto;border-collapse:collapse}
+#tomws-demo .tomws-inner td{padding:7px 8px;border:0;border-bottom:1px solid #000;text-align:right}
+#tomws-demo .tomws-inner tr:last-child td{border-bottom:0}
+#tomws-demo .tomws-inner td+td{border-left:1px solid #000}
+#tomws-demo .tomws-pbar{display:block;width:100%;height:20px;margin:2px 0;border:1px solid #b45f00;border-radius:3px;background:#fff1e0;overflow:hidden;position:relative}
+#tomws-demo .tomws-pbar i{display:block;height:100%;width:0;background:#ff8a08;transition:width .25s}
+#tomws-demo .tomws-pbar b{position:absolute;left:0;right:0;top:0;font-size:12px;line-height:18px;font-weight:700;text-align:center;color:#000}
+#tomws-demo .tomws-pbar.tomws-blue{height:8px;width:120px;margin:4px auto;border-color:#9aa0a6;border-radius:4px;background:#e8eaed}
+#tomws-demo .tomws-pbar.tomws-blue i{background:#1e88e5}
+#tomws-demo .tomws-pbar.tomws-blue.tomws-wide{width:70%}
+#tomws-demo .tomws-msg{display:block;margin:4px 0;font-size:14px;font-weight:700}
+#tomws-demo .tomws-err{color:#c00}
+#tomws-demo .tomws-ok{color:#14812b}
+#tomws-demo .tomws-fn{margin-left:8px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:13px}
+#tomws-demo .tomws-ov{position:absolute;left:0;right:0;top:44px;bottom:36px;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:0;padding:20px;background:rgba(255,255,255,.97);text-align:center;font-size:16px}
+#tomws-demo .tomws-ov.tomws-dim{background:rgba(30,30,30,.45)}
+#tomws-demo .tomws-ov p{margin:0;max-width:440px}
+#tomws-demo .tomws-spin{display:block;width:34px;height:34px;margin:0;border:4px solid #ddd;border-top-color:#ff8a08;border-radius:50%;animation:tomws-rot 1s linear infinite}
+@keyframes tomws-rot{to{transform:rotate(360deg)}}
+#tomws-demo .tomws-modal{width:360px;max-width:94%;margin:0;padding:0;border:1px solid #999;border-radius:8px;background:#fff;color:#000;text-align:left;box-shadow:0 8px 30px rgba(0,0,0,.3);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:14px}
+#tomws-demo .tomws-modal-h{padding:10px 12px;border-bottom:1px solid #ddd;font-weight:700;background:#f3f4f6;border-radius:8px 8px 0 0}
+#tomws-demo .tomws-fl{display:flex;justify-content:space-between;gap:10px;width:100%;margin:0;padding:9px 12px;border:0;border-bottom:1px solid #eee;background:#fff;color:#000;font-size:14px;text-align:left;cursor:pointer}
+#tomws-demo .tomws-fl:hover{background:#e8f1fd}
+#tomws-demo .tomws-fl span{color:#777;font-size:12px}
+#tomws-demo .tomws-modal-f{padding:8px 12px;text-align:right}
+#tomws-demo .tomws-toast{position:absolute;left:50%;bottom:48px;z-index:7;max-width:90%;margin:0;padding:8px 14px;border-radius:6px;background:#2d2d2d;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:13px;line-height:1.35;text-align:center;opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s;pointer-events:none}
+#tomws-demo .tomws-toast.tomws-on{opacity:1;transform:translate(-50%,0)}
+#tomws-demo .tomws-pop{position:absolute;right:14px;bottom:50px;z-index:6;max-width:260px;margin:0;padding:10px 14px;border:2px solid #000;border-radius:6px;background:#ffe600;color:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;font-size:14px;font-weight:700;line-height:1.3;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:none}
+#tomws-demo .tomws-pop small{display:block;margin-bottom:3px;font-size:10px;font-weight:400;text-transform:uppercase;letter-spacing:.5px}
+#tomws-demo .tomws-pop.tomws-on{display:block}
+#tomws-demo.tomws-mid .tomws-mon{width:420px;max-width:100%}
+#tomws-demo.tomws-narrow .tomws-vp{height:560px;padding:6px 6px 24px}
+#tomws-demo.tomws-narrow .tomws-title{font-size:30px}
+#tomws-demo.tomws-narrow .tomws-title2{font-size:38px}
+#tomws-demo.tomws-narrow .tomws-sub{font-size:21px}
+#tomws-demo.tomws-narrow .tomws-hr{width:94%}
+#tomws-demo.tomws-narrow .tomws-t{font-size:14px}
+#tomws-demo.tomws-narrow .tomws-t td,#tomws-demo.tomws-narrow .tomws-t th{padding:6px 5px}
+#tomws-demo.tomws-narrow .tomws-mon{width:100%}
+#tomws-demo.tomws-narrow .tomws-badge{font-size:10px;padding:4px 6px}
+#tomws-demo.tomws-narrow .tomws-fwd{display:none}
+#tomws-demo.tomws-narrow .tomws-in{width:140px}
+#tomws-demo.tomws-narrow .tomws-in.tomws-s{width:60px}
+#tomws-demo.tomws-narrow .tomws-in.tomws-xs{width:34px}
+#tomws-demo.tomws-narrow .tomws-in.tomws-m{width:100px}
+#tomws-demo.tomws-narrow .tomws-in.tomws-lg{width:150px}
+#tomws-demo.tomws-narrow .tomws-pop{left:10px;right:10px;max-width:none}
+#tomws-demo.tomws-narrow .tomws-stack,#tomws-demo.tomws-narrow .tomws-stack tbody,#tomws-demo.tomws-narrow .tomws-stack tr{display:block;width:100%}
+#tomws-demo.tomws-narrow .tomws-stack td,#tomws-demo.tomws-narrow .tomws-stack th{display:block;width:100%;border-width:0 0 1px 0;text-align:left}
+#tomws-demo.tomws-narrow .tomws-stack th,#tomws-demo.tomws-narrow .tomws-stack tr:last-child td{text-align:center}
+#tomws-demo.tomws-narrow .tomws-stack tr:last-child td{border-bottom:0}
+#tomws-demo.tomws-narrow .tomws-stack td:empty{display:none}
+#tomws-demo.tomws-narrow .tomws-stack .tomws-nw{white-space:normal}

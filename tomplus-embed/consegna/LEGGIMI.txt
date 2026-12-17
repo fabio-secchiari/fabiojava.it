@@ -1,0 +1,7 @@
+Pacchetto per t-parts.eu/tom-plus/ (da girare al gestore del sito)
+
+- tparts-tomplus-demo.zip: plugin WordPress con le due demo (display e web server). Si installa come quello del simulatore Rozhkov.
+- ANLEITUNG.md: istruzioni in tedesco passo passo, con un paragrafo pronto da incollare in ChatGPT.
+- CODE-A-Display-Demo.html e CODE-B-Weboberflaeche-Demo.html: i due blocchi da incollare nella pagina.
+- anteprima-pagina/index.html: anteprima della pagina aggiornata, da aprire nel browser (serve internet per gli stili del sito).
+- Le due demo da sole si aprono anche col doppio clic: anteprima-pagina/demos/display/index.html e demos/webserver/index.html.
